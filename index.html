@@ -79,16 +79,16 @@
                 </div>
 
                 <!-- Status Ketersediaan Kunci -->
-                <div id="key-status-box" class="mt-4 p-3 rounded-lg bg-slate-100 text-sm flex justify-between items-center">
+                <div id="key-status-box" class="mt-4 p-3 rounded-lg bg-slate-100 text-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <span id="key-status-text" class="text-slate-600">Memeriksa kunci jawaban...</span>
-                    <button onclick="switchTab('kunci')" class="text-blue-600 font-semibold hover:underline text-xs">Atur Kunci &rarr;</button>
+                    <button onclick="switchTab('kunci')" class="text-blue-600 font-semibold hover:underline text-xs shrink-0">Atur / Hapus Kunci &rarr;</button>
                 </div>
             </div>
 
             <!-- Area Foto / Upload Jawaban -->
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                 <h2 class="text-lg font-bold text-slate-800 mb-2">2. Foto atau Unggah Lembar Jawaban Siswa</h2>
-                <p class="text-xs text-slate-500 mb-4">Pastikan tulisan jelas, pencahayaan terang, dan format nomor berurutan (contoh: <code>1. A</code>, <code>2. C</code> atau jawaban isian per baris).</p>
+                <p id="eval-format-hint" class="text-xs text-slate-500 mb-4">Pastikan tulisan jelas, pencahayaan terang, dan nomor soal berurutan per baris.</p>
 
                 <div class="border-2 border-dashed border-blue-300 rounded-xl p-6 text-center bg-blue-50/40 hover:bg-blue-50 transition">
                     <input type="file" id="image-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
@@ -115,7 +115,7 @@
                             <!-- Teks Terbaca (Bisa diedit jika ada salah baca OCR) -->
                             <div id="ocr-result-box" class="hidden space-y-2">
                                 <label class="block text-xs font-bold text-slate-600 uppercase">Hasil Pembacaan Foto (Dapat dikoreksi manual jika buram):</label>
-                                <textarea id="ocr-raw-text" rows="5" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                                <textarea id="ocr-raw-text" rows="6" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                                 <button onclick="gradeAnswers()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
                                     ⚡ Hitung Nilai Sekarang
                                 </button>
@@ -131,6 +131,7 @@
                     <div>
                         <span id="res-badge" class="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Kelas 7 - Perbaikan</span>
                         <h3 id="res-student" class="text-xl font-bold text-slate-800 mt-1">Hasil Penilaian Siswa</h3>
+                        <p id="res-scoring-info" class="text-xs text-slate-500 mt-0.5"></p>
                     </div>
                     <div class="text-left sm:text-right bg-slate-900 text-white px-5 py-3 rounded-xl">
                         <p class="text-xs text-slate-300 uppercase">Skor Akhir</p>
@@ -144,17 +145,17 @@
                         <p id="res-total" class="text-lg font-bold text-slate-800">0</p>
                     </div>
                     <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
-                        <p class="text-xs text-emerald-700">Benar</p>
+                        <p class="text-xs text-emerald-700">Benar / Tuntas</p>
                         <p id="res-correct" class="text-lg font-bold text-emerald-700">0</p>
                     </div>
                     <div class="bg-rose-50 p-3 rounded-lg border border-rose-200">
-                        <p class="text-xs text-rose-700">Salah / Kosong</p>
+                        <p class="text-xs text-rose-700">Salah / Kurang</p>
                         <p id="res-wrong" class="text-lg font-bold text-rose-700">0</p>
                     </div>
                 </div>
 
                 <div>
-                    <h4 class="text-sm font-bold text-slate-700 mb-2">Rincian Analisis Per Nomor:</h4>
+                    <h4 class="text-sm font-bold text-slate-700 mb-2">Rincian Analisis & Penskoran Per Nomor:</h4>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left border-collapse">
                             <thead>
@@ -162,6 +163,7 @@
                                     <th class="py-2 px-3">No</th>
                                     <th class="py-2 px-3">Jawaban Siswa</th>
                                     <th class="py-2 px-3">Kunci Jawaban</th>
+                                    <th class="py-2 px-3">Poin Soal</th>
                                     <th class="py-2 px-3">Status</th>
                                 </tr>
                             </thead>
@@ -175,32 +177,36 @@
         <!-- ==================== TAB 2: KELOLA KUNCI JAWABAN ==================== -->
         <section id="section-kunci" class="hidden space-y-6">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
-                <h2 class="text-lg font-bold text-slate-800">Upload / Atur Kunci Jawaban</h2>
-                <p class="text-xs text-slate-500">Simpan kunci jawaban untuk masing-masing kategori (Kelas 7 Perbaikan, Kelas 7 Pengayaan, Kelas 9 Perbaikan, Kelas 9 Pengayaan).</p>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Upload / Atur / Hapus Kunci Jawaban</h2>
+                        <p class="text-xs text-slate-500">Format & penskoran otomatis menyesuaikan kategori: Kelas 7 (Full Isian/Esai), Kelas 9 Perbaikan (PG & Isian), Kelas 9 Pengayaan (Full PG).</p>
+                    </div>
+                    <span id="setup-rule-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800 self-start"></span>
+                </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Kelas</label>
-                        <select id="setup-kelas" onchange="loadKeyIntoForm()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
+                        <select id="setup-kelas" onchange="onSetupCategoryChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
                             <option value="7">Kelas 7</option>
                             <option value="9">Kelas 9</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Jenis</label>
-                        <select id="setup-jenis" onchange="loadKeyIntoForm()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
+                        <select id="setup-jenis" onchange="onSetupCategoryChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
                             <option value="Perbaikan">Perbaikan</option>
                             <option value="Pengayaan">Pengayaan</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tipe Soal</label>
-                        <select id="setup-tipe" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
-                            <option value="pg">Pilihan Ganda (A/B/C/D)</option>
-                            <option value="isian">Isian Singkat / Kata Kunci</option>
-                        </select>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mode Penskoran Kategori</label>
+                        <input type="text" id="setup-mode-display" readonly class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-slate-100 text-xs font-semibold text-slate-700">
                     </div>
                 </div>
+
+                <div id="setup-format-guide" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900"></div>
 
                 <!-- Opsi Upload Semua Jenis File atau Ketik Manual -->
                 <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -210,12 +216,15 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Daftar Kunci Jawaban (Satu nomor per baris)</label>
-                    <textarea id="setup-kunci-text" rows="8" placeholder="Contoh Pilihan Ganda:&#10;1. A&#10;2. C&#10;3. B&#10;4. D&#10;&#10;Contoh Isian Singkat:&#10;1. Teks Deskripsi&#10;2. Majas Personifikasi" class="w-full border border-slate-300 rounded-lg p-3 text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    <textarea id="setup-kunci-text" rows="8" class="w-full border border-slate-300 rounded-lg p-3 text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                 </div>
 
                 <div class="flex flex-wrap gap-3">
                     <button onclick="saveAnswerKey()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
                         💾 Simpan Kunci Jawaban
+                    </button>
+                    <button onclick="deleteCurrentAnswerKey()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
+                        🗑️ Hapus Kunci Kategori Ini
                     </button>
                     <button onclick="generateShareLink()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
                         🔗 Buat Link Publik (Untuk Dibagikan)
@@ -225,7 +234,7 @@
                 <!-- Kotak Link Publik -->
                 <div id="share-box" class="hidden mt-4 p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-2">
                     <p class="text-xs font-bold text-indigo-900">Tautan Siap Dibagikan ke Semua Orang:</p>
-                    <p class="text-xs text-indigo-700">Siapa pun yang membuka tautan ini otomatis memiliki semua kunci jawaban kelas 7 & 9 (Perbaikan & Pengayaan) yang sudah Anda simpan.</p>
+                    <p class="text-xs text-indigo-700">Siapa pun yang membuka tautan ini otomatis memiliki kunci jawaban kelas 7 & 9 (Perbaikan & Pengayaan) yang aktif saat ini.</p>
                     <div class="flex gap-2">
                         <input type="text" id="share-url-input" readonly class="w-full text-xs bg-white border border-indigo-300 rounded-lg px-3 py-2 text-slate-700">
                         <button onclick="copyShareLink()" class="bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-indigo-800 shrink-0">Salin</button>
@@ -234,8 +243,13 @@
             </div>
 
             <!-- Ringkasan Kunci Tersimpan -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h3 class="text-sm font-bold text-slate-700 uppercase mb-3">Status Kunci Tersimpan di Browser Ini</h3>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-bold text-slate-700 uppercase">Status Kunci Tersimpan di Browser Ini</h3>
+                    <button onclick="clearAllAnswerKeys()" class="text-xs font-bold text-rose-600 hover:text-rose-800 underline">
+                        Hapus Semua Kunci
+                    </button>
+                </div>
                 <div id="saved-keys-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
             </div>
         </section>
@@ -243,15 +257,57 @@
     </main>
 
     <script>
-        // Struktur penyimpanan default untuk 4 kategori
-        const DEFAULT_DB = {
-            "7_Perbaikan": { tipe: "pg", raw: "1. A\n2. B\n3. C\n4. D\n5. A" },
-            "7_Pengayaan": { tipe: "pg", raw: "1. B\n2. D\n3. A\n4. C\n5. B" },
-            "9_Perbaikan": { tipe: "pg", raw: "1. C\n2. A\n3. D\n4. B\n5. C" },
-            "9_Pengayaan": { tipe: "pg", raw: "1. D\n2. C\n3. B\n4. A\n5. D" }
+        // Konfigurasi aturan jenis soal & penskoran per kategori
+        const CATEGORY_RULES = {
+            "7_Perbaikan": {
+                mode: "esai",
+                label: "Full Isian / Esai Panjang (Skor Kata Kunci & Parsial)",
+                guide: "<strong>Kelas 7 - Perbaikan:</strong> Full isian/esai panjang. Sistem menilai berdasarkan kecocokan kata kunci utama serta memberikan nilai parsial jika sebagian poin esai/uraian terpenuhi.<br>Contoh: <code>1. teks deskripsi menggambarkan objek secara rinci</code>",
+                hint: "Kelas 7 Perbaikan (Isian/Esai): Tulis jawaban per nomor secara jelas (contoh: <code>1. teks deskripsi menggambarkan objek secara rinci</code>)."
+            },
+            "7_Pengayaan": {
+                mode: "esai",
+                label: "Full Isian / Esai Panjang (Skor Kata Kunci & Parsial)",
+                guide: "<strong>Kelas 7 - Pengayaan:</strong> Full isian/esai panjang. Sistem menilai berdasarkan kecocokan kata kunci utama serta memberikan nilai parsial jika sebagian gagasan esai terpenuhi.<br>Contoh: <code>1. majas personifikasi menghidupkan benda mati</code>",
+                hint: "Kelas 7 Pengayaan (Isian/Esai): Tulis jawaban per nomor secara jelas (contoh: <code>1. majas personifikasi menghidupkan benda mati</code>)."
+            },
+            "9_Perbaikan": {
+                mode: "campuran",
+                label: "Campuran PG & Isian (PG Eksak + Isian/Esai Parsial)",
+                guide: "<strong>Kelas 9 - Perbaikan:</strong> Campuran Pilihan Ganda (huruf A–E) dan Isian/Esai. Nomor dengan jawaban 1 huruf (mis. <code>1. A</code>) dinilai sebagai PG, sedangkan nomor dengan kalimat/kata dinilai sebagai Isian/Esai.<br>Contoh: <code>1. A</code> dan <code>2. kalimat persuasif mengajak pembaca</code>",
+                hint: "Kelas 9 Perbaikan (PG & Isian): Gunakan huruf tunggal untuk PG (<code>1. A</code>) dan teks untuk isian (<code>2. kalimat persuasif...</code>)."
+            },
+            "9_Pengayaan": {
+                mode: "pg",
+                label: "Full Pilihan Ganda (Skor Benar/Salah Eksak)",
+                guide: "<strong>Kelas 9 - Pengayaan:</strong> Full Pilihan Ganda (A/B/C/D/E). Setiap butir soal dinilai benar (100%) jika huruf pilihan sesuai kunci dan salah (0%) jika tidak sesuai.<br>Contoh: <code>1. A</code>, <code>2. C</code>, <code>3. B</code>",
+                hint: "Kelas 9 Pengayaan (Full PG): Pastikan setiap nomor menunjukkan huruf pilihan (contoh: <code>1. A</code>, <code>2. C</code>)."
+            }
         };
 
         let keyDatabase = {};
+
+        function getEmptyDatabase() {
+            return {
+                "7_Perbaikan": { mode: "esai", raw: "" },
+                "7_Pengayaan": { mode: "esai", raw: "" },
+                "9_Perbaikan": { mode: "campuran", raw: "" },
+                "9_Pengayaan": { mode: "pg", raw: "" }
+            };
+        }
+
+        function normalizeDatabase(db) {
+            const base = getEmptyDatabase();
+            Object.keys(base).forEach(keyId => {
+                if (db && db[keyId]) {
+                    base[keyId] = {
+                        mode: CATEGORY_RULES[keyId].mode,
+                        raw: typeof db[keyId].raw === "string" ? db[keyId].raw : ""
+                    };
+                }
+            });
+            return base;
+        }
 
         // Inisialisasi saat halaman dimuat
         window.onload = function() {
@@ -260,7 +316,7 @@
                 try {
                     const encoded = hash.replace("#data=", "");
                     const decodedJson = decodeURIComponent(escape(atob(encoded)));
-                    keyDatabase = JSON.parse(decodedJson);
+                    keyDatabase = normalizeDatabase(JSON.parse(decodedJson));
                     localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
                     document.getElementById("shared-banner").classList.remove("hidden");
                 } catch (e) {
@@ -272,18 +328,22 @@
             }
 
             loadActiveKeyPreview();
-            loadKeyIntoForm();
+            onSetupCategoryChange();
             renderSummaryCards();
         };
 
         function loadFromLocalStorage() {
             const saved = localStorage.getItem("kunci_koreksi_db");
             if (saved) {
-                keyDatabase = JSON.parse(saved);
+                keyDatabase = normalizeDatabase(JSON.parse(saved));
             } else {
-                keyDatabase = JSON.parse(JSON.stringify(DEFAULT_DB));
+                keyDatabase = getEmptyDatabase();
                 localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
             }
+        }
+
+        function persistDatabase() {
+            localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
         }
 
         // Navigasi Tab
@@ -304,29 +364,59 @@
                 secKunci.classList.remove("hidden");
                 btnKunci.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-blue-800 shadow transition";
                 btnKoreksi.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-blue-100 hover:text-white transition";
-                loadKeyIntoForm();
+                onSetupCategoryChange();
                 renderSummaryCards();
             }
         }
 
-        // Parsing teks kunci menjadi objek { 1: "A", 2: "B" }
-        function parseAnswers(rawText, tipe) {
+        // Menentukan jenis per item untuk mode campuran PG & Isian
+        function resolveItemType(categoryMode, answerText) {
+            if (categoryMode === "pg") return "pg";
+            if (categoryMode === "esai") return "esai";
+            // Mode campuran: jika jawaban berupa 1 huruf A-E (atau diikuti tanda titik/kurung saja), anggap PG
+            const trimmed = answerText.trim().toUpperCase();
+            if (/^[A-E]$/.test(trimmed)) return "pg";
+            return "esai";
+        }
+
+        // Parsing teks menjadi objek { 1: { type: "pg"|"esai", value: "..." } }
+        function parseAnswers(rawText, categoryMode) {
             const lines = rawText.split(/\r?\n/);
             const parsed = {};
+            let currentNum = null;
+
             lines.forEach(line => {
                 const clean = line.trim();
                 if (!clean) return;
-                const match = clean.match(/^(\d+)[\.\)\:\-\s]+(.+)$/);
+
+                const match = clean.match(/^(\d{1,3})[\.\)\:\-\s]+(.+)$/);
                 if (match) {
                     const num = parseInt(match[1], 10);
-                    let ans = match[2].trim().toUpperCase();
-                    if (tipe === "pg") {
-                        const letterMatch = ans.match(/^[A-E]/);
-                        if (letterMatch) ans = letterMatch[0];
+                    const rawVal = match[2].trim();
+                    let finalVal = rawVal.toUpperCase();
+
+                    if (categoryMode === "pg") {
+                        const letterMatch = finalVal.match(/^[A-E]/);
+                        finalVal = letterMatch ? letterMatch[0] : finalVal;
+                        parsed[num] = { type: "pg", value: finalVal };
+                    } else if (categoryMode === "esai") {
+                        parsed[num] = { type: "esai", value: rawVal };
+                    } else {
+                        // Mode campuran (Kelas 9 Perbaikan)
+                        if (/^[A-E]([\.\)\s]|$)/i.test(rawVal)) {
+                            const letter = rawVal.match(/^[A-E]/i)[0].toUpperCase();
+                            parsed[num] = { type: "pg", value: letter };
+                        } else {
+                            parsed[num] = { type: "esai", value: rawVal };
+                        }
                     }
-                    parsed[num] = ans;
+                    currentNum = num;
+                } else if (currentNum !== null && categoryMode !== "pg" && parsed[currentNum]?.type === "esai") {
+                    // Lanjutan esai panjang pada baris berikutnya
+                    parsed[currentNum].value += " " + clean;
                 }
             });
+
             return parsed;
         }
 
@@ -334,26 +424,33 @@
             const kelas = document.getElementById("eval-kelas").value;
             const jenis = document.getElementById("eval-jenis").value;
             const keyId = `${kelas}_${jenis}`;
+            const rule = CATEGORY_RULES[keyId];
             const data = keyDatabase[keyId];
             const statusText = document.getElementById("key-status-text");
+            const formatHint = document.getElementById("eval-format-hint");
+
+            formatHint.innerHTML = rule.hint;
 
             if (data && data.raw.trim() !== "") {
-                const parsed = parseAnswers(data.raw, data.tipe);
+                const parsed = parseAnswers(data.raw, rule.mode);
                 const count = Object.keys(parsed).length;
-                statusText.innerHTML = `✅ Kunci aktif: <strong>Kelas ${kelas} (${jenis})</strong> &bull; ${count} soal (${data.tipe === 'pg' ? 'Pilihan Ganda' : 'Isian'})`;
+                statusText.innerHTML = `✅ Kunci aktif: <strong>Kelas ${kelas} (${jenis})</strong> &bull; ${count} soal &bull; <span class="text-blue-700 font-medium">${rule.label}</span>`;
             } else {
-                statusText.innerHTML = `⚠️ Kunci jawaban untuk <strong>Kelas ${kelas} (${jenis})</strong> belum diisi.`;
+                statusText.innerHTML = `⚠️ Kunci jawaban untuk <strong>Kelas ${kelas} (${jenis})</strong> belum diisi/sudah dihapus. <span class="text-slate-500">(${rule.label})</span>`;
             }
         }
 
-        function loadKeyIntoForm() {
+        function onSetupCategoryChange() {
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-            const data = keyDatabase[keyId] || { tipe: "pg", raw: "" };
+            const rule = CATEGORY_RULES[keyId];
+            const data = keyDatabase[keyId] || { mode: rule.mode, raw: "" };
 
-            document.getElementById("setup-tipe").value = data.tipe;
-            document.getElementById("setup-kunci-text").value = data.raw;
+            document.getElementById("setup-rule-badge").innerText = `Kelas ${kelas} • ${jenis}`;
+            document.getElementById("setup-mode-display").value = rule.label;
+            document.getElementById("setup-format-guide").innerHTML = rule.guide;
+            document.getElementById("setup-kunci-text").value = data.raw || "";
         }
 
         // Upload semua jenis file kunci jawaban
@@ -433,15 +530,44 @@
         function saveAnswerKey() {
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
-            const tipe = document.getElementById("setup-tipe").value;
+            const keyId = `${kelas}_${jenis}`;
+            const rule = CATEGORY_RULES[keyId];
             const raw = document.getElementById("setup-kunci-text").value;
 
-            const keyId = `${kelas}_${jenis}`;
-            keyDatabase[keyId] = { tipe, raw };
-            localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+            keyDatabase[keyId] = { mode: rule.mode, raw };
+            persistDatabase();
 
             renderSummaryCards();
+            loadActiveKeyPreview();
             alert(`Kunci jawaban Kelas ${kelas} - ${jenis} berhasil disimpan!`);
+        }
+
+        function deleteCurrentAnswerKey() {
+            const kelas = document.getElementById("setup-kelas").value;
+            const jenis = document.getElementById("setup-jenis").value;
+            const keyId = `${kelas}_${jenis}`;
+
+            if (!confirm(`Yakin ingin menghapus kunci jawaban Kelas ${kelas} - ${jenis}?`)) return;
+
+            keyDatabase[keyId] = { mode: CATEGORY_RULES[keyId].mode, raw: "" };
+            persistDatabase();
+            document.getElementById("setup-kunci-text").value = "";
+
+            renderSummaryCards();
+            loadActiveKeyPreview();
+            alert(`Kunci jawaban Kelas ${kelas} - ${jenis} telah dihapus.`);
+        }
+
+        function clearAllAnswerKeys() {
+            if (!confirm("Yakin ingin menghapus SEMUA kunci jawaban (Kelas 7 & 9, Perbaikan & Pengayaan)?")) return;
+
+            keyDatabase = getEmptyDatabase();
+            persistDatabase();
+            document.getElementById("setup-kunci-text").value = "";
+
+            renderSummaryCards();
+            loadActiveKeyPreview();
+            alert("Semua kunci jawaban telah dihapus.");
         }
 
         function renderSummaryCards() {
@@ -454,15 +580,16 @@
             ];
 
             container.innerHTML = categories.map(cat => {
+                const rule = CATEGORY_RULES[cat.id];
                 const item = keyDatabase[cat.id];
-                const count = item ? Object.keys(parseAnswers(item.raw, item.tipe)).length : 0;
+                const count = item ? Object.keys(parseAnswers(item.raw, rule.mode)).length : 0;
                 return `
-                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">
                         <div>
                             <p class="font-bold text-slate-800">${cat.label}</p>
-                            <p class="text-xs text-slate-500">${count} butir soal &bull; ${item?.tipe === 'isian' ? 'Isian' : 'Pilihan Ganda'}</p>
+                            <p class="text-xs text-slate-500">${count} butir soal &bull; ${rule.label}</p>
                         </div>
-                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${count > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full shrink-0 ${count > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
                             ${count > 0 ? 'Siap' : 'Kosong'}
                         </span>
                     </div>
@@ -470,7 +597,7 @@
             }).join("");
         }
 
-        // Membuat tautan publik berisi seluruh kunci jawaban
+        // Membuat tautan publik berisi kunci jawaban aktif
         function generateShareLink() {
             const jsonStr = JSON.stringify(keyDatabase);
             const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
@@ -533,12 +660,73 @@
             reader.readAsDataURL(file);
         }
 
+        // Normalisasi teks untuk penilaian isian / esai panjang
+        function normalizeText(str) {
+            return String(str || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        const STOPWORDS = new Set([
+            "yang", "dan", "di", "ke", "dari", "pada", "untuk", "adalah", "ialah",
+            "yaitu", "dengan", "atau", "itu", "ini", "oleh", "karena", "sebagai",
+            "dalam", "agar", "supaya", "dapat", "bisa", "akan", "telah", "sudah",
+            "tidak", "bukan", "jadi", "maka", "secara", "sangat", "lebih", "paling",
+            "suatu", "satu", "sebuah", "para", "mereka", "kita", "kami", "ia", "dia"
+        ]);
+
+        function extractKeywords(text) {
+            const words = normalizeText(text).split(" ").filter(w => w.length >= 3 && !STOPWORDS.has(w));
+            return [...new Set(words)];
+        }
+
+        // Menghitung bobot skor per butir soal (0.0 sampai 1.0)
+        function scoreSingleItem(itemType, studentItem, keyItem) {
+            if (!studentItem || !studentItem.value) return 0;
+
+            if (itemType === "pg") {
+                const sLetter = studentItem.value.trim().toUpperCase().match(/^[A-E]/)?.[0] || "";
+                const kLetter = keyItem.value.trim().toUpperCase().match(/^[A-E]/)?.[0] || "";
+                return sLetter && kLetter && sLetter === kLetter ? 1 : 0;
+            }
+
+            // Isian / Esai Panjang: kombinasi pencocokan frasa & kata kunci esensial
+            const normStudent = normalizeText(studentItem.value);
+            const normKey = normalizeText(keyItem.value);
+
+            if (!normStudent || !normKey) return 0;
+            if (normStudent === normKey || normStudent.includes(normKey)) return 1;
+
+            const keyWords = extractKeywords(keyItem.value);
+            const studentWords = new Set(extractKeywords(studentItem.value));
+
+            if (keyWords.length === 0) {
+                return normKey.includes(normStudent) ? 0.75 : 0;
+            }
+
+            let matched = 0;
+            keyWords.forEach(kw => {
+                if (studentWords.has(kw) || normStudent.includes(kw)) {
+                    matched++;
+                }
+            });
+
+            const ratio = matched / keyWords.length;
+            if (ratio >= 0.75) return 1;
+            if (ratio >= 0.4) return 0.75;
+            if (ratio >= 0.2) return 0.5;
+            return 0;
+        }
+
         // Mencocokkan jawaban siswa dengan kunci jawaban
         function gradeAnswers() {
             const kelas = document.getElementById("eval-kelas").value;
             const jenis = document.getElementById("eval-jenis").value;
             const studentName = document.getElementById("student-name").value.trim() || "Siswa Tanpa Nama";
             const keyId = `${kelas}_${jenis}`;
+            const rule = CATEGORY_RULES[keyId];
             const keyData = keyDatabase[keyId];
 
             if (!keyData || !keyData.raw.trim()) {
@@ -546,56 +734,66 @@
                 return;
             }
 
-            const masterKey = parseAnswers(keyData.raw, keyData.tipe);
+            const masterKey = parseAnswers(keyData.raw, rule.mode);
             const totalQuestions = Object.keys(masterKey).length;
 
             if (totalQuestions === 0) {
-                alert("Format kunci jawaban tidak valid. Gunakan format: 1. A");
+                alert("Format kunci jawaban tidak valid. Gunakan format nomor per baris, misalnya: 1. Jawaban");
                 return;
             }
 
             const studentRawText = document.getElementById("ocr-raw-text").value;
-            const studentAnswers = parseAnswers(studentRawText, keyData.tipe);
+            const studentAnswers = parseAnswers(studentRawText, rule.mode);
 
-            let correctCount = 0;
+            let totalPoints = 0;
+            let fullCorrectCount = 0;
             let detailsHtml = "";
 
             Object.keys(masterKey).sort((a, b) => a - b).forEach(num => {
-                const kAnswer = masterKey[num];
-                const sAnswer = studentAnswers[num] || "-";
-                let isCorrect = false;
+                const kItem = masterKey[num];
+                const sItem = studentAnswers[num];
+                const itemType = resolveItemType(rule.mode, kItem.value);
+                const itemScore = scoreSingleItem(itemType, sItem, kItem);
 
-                if (keyData.tipe === "pg") {
-                    isCorrect = (sAnswer === kAnswer);
-                } else {
-                    isCorrect = sAnswer !== "-" && (sAnswer.includes(kAnswer) || kAnswer.includes(sAnswer));
+                totalPoints += itemScore;
+                if (itemScore === 1) fullCorrectCount++;
+
+                const sDisplay = sItem ? sItem.value : "-";
+                const kDisplay = kItem.value;
+                const pointLabel = `${Math.round(itemScore * 100)}%`;
+
+                let statusBadge = '<span class="text-rose-600 font-bold text-xs">✘ Salah / Kosong</span>';
+                let rowClass = "bg-rose-50/40";
+
+                if (itemScore === 1) {
+                    statusBadge = '<span class="text-emerald-700 font-bold text-xs">✔ Benar / Tuntas</span>';
+                    rowClass = "bg-emerald-50/40";
+                } else if (itemScore > 0) {
+                    statusBadge = '<span class="text-amber-700 font-bold text-xs">◐ Sebagian</span>';
+                    rowClass = "bg-amber-50/40";
                 }
 
-                if (isCorrect) correctCount++;
-
                 detailsHtml += `
-                    <tr class="${isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40'}">
-                        <td class="py-2 px-3 font-bold">${num}</td>
-                        <td class="py-2 px-3 font-mono">${sAnswer}</td>
-                        <td class="py-2 px-3 font-mono font-semibold text-slate-700">${kAnswer}</td>
-                        <td class="py-2 px-3">
-                            ${isCorrect 
-                                ? '<span class="text-emerald-700 font-bold text-xs">✔ Benar</span>' 
-                                : '<span class="text-rose-600 font-bold text-xs">✘ Salah</span>'}
-                        </td>
+                    <tr class="${rowClass}">
+                        <td class="py-2 px-3 font-bold">${num} <span class="text-[10px] uppercase text-slate-400">[${itemType === 'pg' ? 'PG' : 'Esai'}]</span></td>
+                        <td class="py-2 px-3 text-xs sm:text-sm">${sDisplay}</td>
+                        <td class="py-2 px-3 text-xs sm:text-sm font-semibold text-slate-700">${kDisplay}</td>
+                        <td class="py-2 px-3 font-mono font-bold text-xs">${pointLabel}</td>
+                        <td class="py-2 px-3">${statusBadge}</td>
                     </tr>
                 `;
             });
 
-            const wrongCount = totalQuestions - correctCount;
-            const finalScore = Math.round((correctCount / totalQuestions) * 100);
+            const wrongOrPartialCount = totalQuestions - fullCorrectCount;
+            const finalScore = Math.round((totalPoints / totalQuestions) * 100);
 
             document.getElementById("res-badge").innerText = `Kelas ${kelas} - ${jenis}`;
             document.getElementById("res-student").innerText = studentName;
+            document.getElementById("res-scoring-info").innerText = `Metode Penskoran: ${rule.label}`;
             document.getElementById("res-score").innerText = finalScore;
             document.getElementById("res-total").innerText = totalQuestions;
-            document.getElementById("res-correct").innerText = correctCount;
-            document.getElementById("res-wrong").innerText = wrongCount;
+            document.getElementById("res-correct").innerText = fullCorrectCount;
+            document.getElementById("res-wrong").innerText = wrongOrPartialCount;
             document.getElementById("res-details-body").innerHTML = detailsHtml;
 
             document.getElementById("result-card").classList.remove("hidden");
