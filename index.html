@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koreksi Otomatis - Perbaikan & Pengayaan</title>
+    <!-- Tailwind CSS untuk tampilan modern & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tesseract.js untuk membaca teks dari foto (OCR) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-blue-700 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Sistem Koreksi Digital</h1>
+                <p class="text-blue-100 text-xs sm:text-sm">Pemindai Jawaban Perbaikan & Pengayaan (Kelas 7 & 9)</p>
+            </div>
+            <div class="flex bg-blue-800 p-1 rounded-lg">
+                <button onclick="switchTab('koreksi')" id="tab-koreksi" class="px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-blue-800 shadow transition">
+                    📷 Koreksi Jawaban
+                </button>
+                <button onclick="switchTab('kunci')" id="tab-kunci" class="px-4 py-1.5 rounded-md text-sm font-semibold text-blue-100 hover:text-white transition">
+                    🔑 Kelola Kunci
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-6">
+
+        <!-- Banner Info Tautan Aktif -->
+        <div id="shared-banner" class="hidden mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-xl flex items-center justify-between">
+            <div class="text-sm">
+                <span class="font-bold">Mode Tautan Dibagikan Aktif!</span> Kunci jawaban telah dimuat otomatis dari tautan yang Anda buka.
+            </div>
+        </div>
+
+        <!-- ==================== TAB 1: KOREKSI JAWABAN ==================== -->
+        <section id="section-koreksi" class="space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-4">1. Pilih Kategori & Identitas Siswa</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Jenjang Kelas</label>
+                        <select id="eval-kelas" onchange="loadActiveKeyPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="7">Kelas 7</option>
+                            <option value="9">Kelas 9</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Jenis Program</label>
+                        <select id="eval-jenis" onchange="loadActiveKeyPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <option value="Perbaikan">Perbaikan (Remedial)</option>
+                            <option value="Pengayaan">Pengayaan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nama Siswa (Opsional)</label>
+                        <input type="text" id="student-name" placeholder="Ketik nama siswa..." class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Status Ketersediaan Kunci -->
+                <div id="key-status-box" class="mt-4 p-3 rounded-lg bg-slate-100 text-sm flex justify-between items-center">
+                    <span id="key-status-text" class="text-slate-600">Memeriksa kunci jawaban...</span>
+                    <button onclick="switchTab('kunci')" class="text-blue-600 font-semibold hover:underline text-xs">Atur Kunci &rarr;</button>
+                </div>
+            </div>
+
+            <!-- Area Foto / Upload Jawaban -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-bold text-slate-800 mb-2">2. Foto atau Unggah Lembar Jawaban Siswa</h2>
+                <p class="text-xs text-slate-500 mb-4">Pastikan tulisan jelas, pencahayaan terang, dan format nomor berurutan (contoh: <code>1. A</code>, <code>2. C</code> atau jawaban isian per baris).</p>
+
+                <div class="border-2 border-dashed border-blue-300 rounded-xl p-6 text-center bg-blue-50/40 hover:bg-blue-50 transition">
+                    <input type="file" id="image-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
+                    <label for="image-input" class="cursor-pointer flex flex-col items-center justify-center gap-2">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl">📸</div>
+                        <span class="font-semibold text-blue-700">Ambil Foto Jawaban / Pilih Gambar</span>
+                        <span class="text-xs text-slate-500">Mendukung kamera langsung HP atau file JPG/PNG</span>
+                    </label>
+                </div>
+
+                <!-- Preview Gambar & Loading -->
+                <div id="preview-container" class="hidden mt-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row gap-4 items-start">
+                        <img id="image-preview" class="w-full sm:w-48 h-auto rounded-lg border border-slate-300 shadow-sm object-contain max-h-64" alt="Preview Jawaban">
+                        <div class="flex-1 w-full">
+                            <div id="ocr-loading" class="hidden flex items-center gap-3 p-4 bg-blue-50 rounded-xl border border-blue-200">
+                                <div class="loader"></div>
+                                <div>
+                                    <p class="font-semibold text-blue-800 text-sm">Sedang Memindai Tulisan...</p>
+                                    <p id="ocr-progress" class="text-xs text-blue-600">Memproses gambar (0%)</p>
+                                </div>
+                            </div>
+
+                            <!-- Teks Terbaca (Bisa diedit jika ada salah baca OCR) -->
+                            <div id="ocr-result-box" class="hidden space-y-2">
+                                <label class="block text-xs font-bold text-slate-600 uppercase">Hasil Pembacaan Foto (Dapat dikoreksi manual jika buram):</label>
+                                <textarea id="ocr-raw-text" rows="5" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                                <button onclick="gradeAnswers()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
+                                    ⚡ Hitung Nilai Sekarang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hasil Penilaian -->
+            <div id="result-card" class="hidden bg-white p-6 rounded-2xl shadow-md border-2 border-blue-500 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 gap-3">
+                    <div>
+                        <span id="res-badge" class="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Kelas 7 - Perbaikan</span>
+                        <h3 id="res-student" class="text-xl font-bold text-slate-800 mt-1">Hasil Penilaian Siswa</h3>
+                    </div>
+                    <div class="text-left sm:text-right bg-slate-900 text-white px-5 py-3 rounded-xl">
+                        <p class="text-xs text-slate-300 uppercase">Skor Akhir</p>
+                        <p id="res-score" class="text-3xl font-extrabold text-emerald-400">0</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-center">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <p class="text-xs text-slate-500">Total Soal</p>
+                        <p id="res-total" class="text-lg font-bold text-slate-800">0</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                        <p class="text-xs text-emerald-700">Benar</p>
+                        <p id="res-correct" class="text-lg font-bold text-emerald-700">0</p>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-lg border border-rose-200">
+                        <p class="text-xs text-rose-700">Salah / Kosong</p>
+                        <p id="res-wrong" class="text-lg font-bold text-rose-700">0</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-slate-700 mb-2">Rincian Analisis Per Nomor:</h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                                    <th class="py-2 px-3">No</th>
+                                    <th class="py-2 px-3">Jawaban Siswa</th>
+                                    <th class="py-2 px-3">Kunci Jawaban</th>
+                                    <th class="py-2 px-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="res-details-body" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: KELOLA KUNCI JAWABAN ==================== -->
+        <section id="section-kunci" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <h2 class="text-lg font-bold text-slate-800">Upload / Atur Kunci Jawaban</h2>
+                <p class="text-xs text-slate-500">Simpan kunci jawaban untuk masing-masing kategori (Kelas 7 Perbaikan, Kelas 7 Pengayaan, Kelas 9 Perbaikan, Kelas 9 Pengayaan).</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Kelas</label>
+                        <select id="setup-kelas" onchange="loadKeyIntoForm()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
+                            <option value="7">Kelas 7</option>
+                            <option value="9">Kelas 9</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Jenis</label>
+                        <select id="setup-jenis" onchange="loadKeyIntoForm()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
+                            <option value="Perbaikan">Perbaikan</option>
+                            <option value="Pengayaan">Pengayaan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tipe Soal</label>
+                        <select id="setup-tipe" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
+                            <option value="pg">Pilihan Ganda (A/B/C/D)</option>
+                            <option value="isian">Isian Singkat / Kata Kunci</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Opsi Upload File TXT/CSV atau Ketik Manual -->
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2">
+                    <span class="text-xs text-slate-600">Punya file kunci jawaban (<code>.txt</code> atau <code>.csv</code>)?</span>
+                    <input type="file" id="key-file-upload" accept=".txt,.csv" onchange="importKeyFile(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Daftar Kunci Jawaban (Satu nomor per baris)</label>
+                    <textarea id="setup-kunci-text" rows="8" placeholder="Contoh Pilihan Ganda:&#10;1. A&#10;2. C&#10;3. B&#10;4. D&#10;&#10;Contoh Isian Singkat:&#10;1. Teks Deskripsi&#10;2. Majas Personifikasi" class="w-full border border-slate-300 rounded-lg p-3 text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="saveAnswerKey()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
+                        💾 Simpan Kunci Jawaban
+                    </button>
+                    <button onclick="generateShareLink()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
+                        🔗 Buat Link Publik (Untuk Dibagikan)
+                    </button>
+                </div>
+
+                <!-- Kotak Link Publik -->
+                <div id="share-box" class="hidden mt-4 p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-2">
+                    <p class="text-xs font-bold text-indigo-900">Tautan Siap Dibagikan ke Semua Orang:</p>
+                    <p class="text-xs text-indigo-700">Siapa pun yang membuka tautan ini otomatis memiliki semua kunci jawaban kelas 7 & 9 (Perbaikan & Pengayaan) yang sudah Anda simpan.</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="share-url-input" readonly class="w-full text-xs bg-white border border-indigo-300 rounded-lg px-3 py-2 text-slate-700">
+                        <button onclick="copyShareLink()" class="bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-indigo-800 shrink-0">Salin</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ringkasan Kunci Tersimpan -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-sm font-bold text-slate-700 uppercase mb-3">Status Kunci Tersimpan di Browser Ini</h3>
+                <div id="saved-keys-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Struktur penyimpanan default untuk 4 kategori
+        const DEFAULT_DB = {
+            "7_Perbaikan": { tipe: "pg", raw: "1. A\n2. B\n3. C\n4. D\n5. A" },
+            "7_Pengayaan": { tipe: "pg", raw: "1. B\n2. D\n3. A\n4. C\n5. B" },
+            "9_Perbaikan": { tipe: "pg", raw: "1. C\n2. A\n3. D\n4. B\n5. C" },
+            "9_Pengayaan": { tipe: "pg", raw: "1. D\n2. C\n3. B\n4. A\n5. D" }
+        };
+
+        let keyDatabase = {};
+
+        // Inisialisasi saat halaman dimuat
+        window.onload = function() {
+            // Cek apakah ada data kunci jawaban di URL Hash (#data=...)
+            const hash = window.location.hash;
+            if (hash && hash.startsWith("#data=")) {
+                try {
+                    const encoded = hash.replace("#data=", "");
+                    const decodedJson = decodeURIComponent(escape(atob(encoded)));
+                    keyDatabase = JSON.parse(decodedJson);
+                    localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+                    document.getElementById("shared-banner").classList.remove("hidden");
+                } catch (e) {
+                    console.error("Gagal membaca data dari tautan:", e);
+                    loadFromLocalStorage();
+                }
+            } else {
+                loadFromLocalStorage();
+            }
+
+            loadActiveKeyPreview();
+            loadKeyIntoForm();
+            renderSummaryCards();
+        };
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem("kunci_koreksi_db");
+            if (saved) {
+                keyDatabase = JSON.parse(saved);
+            } else {
+                keyDatabase = JSON.parse(JSON.stringify(DEFAULT_DB));
+                localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+            }
+        }
+
+        // Navigasi Tab
+        function switchTab(tab) {
+            const secKoreksi = document.getElementById("section-koreksi");
+            const secKunci = document.getElementById("section-kunci");
+            const btnKoreksi = document.getElementById("tab-koreksi");
+            const btnKunci = document.getElementById("tab-kunci");
+
+            if (tab === "koreksi") {
+                secKoreksi.classList.remove("hidden");
+                secKunci.classList.add("hidden");
+                btnKoreksi.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-blue-800 shadow transition";
+                btnKunci.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-blue-100 hover:text-white transition";
+                loadActiveKeyPreview();
+            } else {
+                secKoreksi.classList.add("hidden");
+                secKunci.classList.remove("hidden");
+                btnKunci.className = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-blue-800 shadow transition";
+                btnKoreksi.className = "px-4 py-1.5 rounded-md text-sm font-semibold text-blue-100 hover:text-white transition";
+                loadKeyIntoForm();
+                renderSummaryCards();
+            }
+        }
+
+        // Parsing teks kunci menjadi objek { 1: "A", 2: "B" }
+        function parseAnswers(rawText, tipe) {
+            const lines = rawText.split(/\r?\n/);
+            const parsed = {};
+            lines.forEach(line => {
+                const clean = line.trim();
+                if (!clean) return;
+                // Cocokkan pola "1. A" atau "1) A" atau "1 A" atau "1: Jawaban"
+                const match = clean.match(/^(\d+)[\.\)\:\-\s]+(.+)$/);
+                if (match) {
+                    const num = parseInt(match[1], 10);
+                    let ans = match[2].trim().toUpperCase();
+                    if (tipe === "pg") {
+                        // Ambil huruf pertama A-E jika pilihan ganda
+                        const letterMatch = ans.match(/^[A-E]/);
+                        if (letterMatch) ans = letterMatch[0];
+                    }
+                    parsed[num] = ans;
+                }
+            });
+            return parsed;
+        }
+
+        function loadActiveKeyPreview() {
+            const kelas = document.getElementById("eval-kelas").value;
+            const jenis = document.getElementById("eval-jenis").value;
+            const keyId = `${kelas}_${jenis}`;
+            const data = keyDatabase[keyId];
+            const statusText = document.getElementById("key-status-text");
+
+            if (data && data.raw.trim() !== "") {
+                const parsed = parseAnswers(data.raw, data.tipe);
+                const count = Object.keys(parsed).length;
+                statusText.innerHTML = `✅ Kunci aktif: <strong>Kelas ${kelas} (${jenis})</strong> &bull; ${count} soal (${data.tipe === 'pg' ? 'Pilihan Ganda' : 'Isian'})`;
+            } else {
+                statusText.innerHTML = `⚠️ Kunci jawaban untuk <strong>Kelas ${kelas} (${jenis})</strong> belum diisi.`;
+            }
+        }
+
+        function loadKeyIntoForm() {
+            const kelas = document.getElementById("setup-kelas").value;
+            const jenis = document.getElementById("setup-jenis").value;
+            const keyId = `${kelas}_${jenis}`;
+            const data = keyDatabase[keyId] || { tipe: "pg", raw: "" };
+
+            document.getElementById("setup-tipe").value = data.tipe;
+            document.getElementById("setup-kunci-text").value = data.raw;
+        }
+
+        function importKeyFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("setup-kunci-text").value = e.target.result;
+            };
+            reader.readAsText(file);
+        }
+
+        function saveAnswerKey() {
+            const kelas = document.getElementById("setup-kelas").value;
+            const jenis = document.getElementById("setup-jenis").value;
+            const tipe = document.getElementById("setup-tipe").value;
+            const raw = document.getElementById("setup-kunci-text").value;
+
+            const keyId = `${kelas}_${jenis}`;
+            keyDatabase[keyId] = { tipe, raw };
+            localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+
+            renderSummaryCards();
+            alert(`Kunci jawaban Kelas ${kelas} - ${jenis} berhasil disimpan!`);
+        }
+
+        function renderSummaryCards() {
+            const container = document.getElementById("saved-keys-summary");
+            const categories = [
+                { id: "7_Perbaikan", label: "Kelas 7 - Perbaikan" },
+                { id: "7_Pengayaan", label: "Kelas 7 - Pengayaan" },
+                { id: "9_Perbaikan", label: "Kelas 9 - Perbaikan" },
+                { id: "9_Pengayaan", label: "Kelas 9 - Pengayaan" }
+            ];
+
+            container.innerHTML = categories.map(cat => {
+                const item = keyDatabase[cat.id];
+                const count = item ? Object.keys(parseAnswers(item.raw, item.tipe)).length : 0;
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center">
+                        <div>
+                            <p class="font-bold text-slate-800">${cat.label}</p>
+                            <p class="text-xs text-slate-500">${count} butir soal &bull; ${item?.tipe === 'isian' ? 'Isian' : 'Pilihan Ganda'}</p>
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-full ${count > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                            ${count > 0 ? 'Siap' : 'Kosong'}
+                        </span>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Membuat tautan publik berisi seluruh kunci jawaban
+        function generateShareLink() {
+            const jsonStr = JSON.stringify(keyDatabase);
+            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+            const baseUrl = window.location.href.split("#")[0];
+            const shareUrl = `${baseUrl}#data=${encoded}`;
+
+            document.getElementById("share-url-input").value = shareUrl;
+            document.getElementById("share-box").classList.remove("hidden");
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById("share-url-input");
+            input.select();
+            input.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(input.value);
+            alert("Tautan berhasil disalin! Silakan bagikan ke guru atau siswa.");
+        }
+
+        // Proses OCR Gambar Jawaban Siswa
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const previewContainer = document.getElementById("preview-container");
+            const imgPreview = document.getElementById("image-preview");
+            const loadingBox = document.getElementById("ocr-loading");
+            const resultBox = document.getElementById("ocr-result-box");
+            const progressText = document.getElementById("ocr-progress");
+
+            previewContainer.classList.remove("hidden");
+            loadingBox.classList.remove("hidden");
+            resultBox.classList.add("hidden");
+            document.getElementById("result-card").classList.add("hidden");
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imgPreview.src = e.target.result;
+
+                Tesseract.recognize(
+                    e.target.result,
+                    'ind', // Bahasa Indonesia
+                    {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                const pct = Math.round(m.progress * 100);
+                                progressText.innerText = `Membaca teks dari foto (${pct}%)...`;
+                            }
+                        }
+                    }
+                ).then(({ data: { text } }) => {
+                    loadingBox.classList.add("hidden");
+                    resultBox.classList.remove("hidden");
+                    document.getElementById("ocr-raw-text").value = text.trim();
+                    // Langsung hitung nilai otomatis
+                    gradeAnswers();
+                }).catch(err => {
+                    loadingBox.classList.add("hidden");
+                    alert("Gagal memindai gambar: " + err.message);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Mencocokkan jawaban siswa dengan kunci jawaban
+        function gradeAnswers() {
+            const kelas = document.getElementById("eval-kelas").value;
+            const jenis = document.getElementById("eval-jenis").value;
+            const studentName = document.getElementById("student-name").value.trim() || "Siswa Tanpa Nama";
+            const keyId = `${kelas}_${jenis}`;
+            const keyData = keyDatabase[keyId];
+
+            if (!keyData || !keyData.raw.trim()) {
+                alert(`Kunci jawaban untuk Kelas ${kelas} - ${jenis} belum diatur! Silakan isi di tab "Kelola Kunci".`);
+                return;
+            }
+
+            const masterKey = parseAnswers(keyData.raw, keyData.tipe);
+            const totalQuestions = Object.keys(masterKey).length;
+
+            if (totalQuestions === 0) {
+                alert("Format kunci jawaban tidak valid. Gunakan format: 1. A");
+                return;
+            }
+
+            const studentRawText = document.getElementById("ocr-raw-text").value;
+            const studentAnswers = parseAnswers(studentRawText, keyData.tipe);
+
+            let correctCount = 0;
+            let detailsHtml = "";
+
+            Object.keys(masterKey).sort((a, b) => a - b).forEach(num => {
+                const kAnswer = masterKey[num];
+                const sAnswer = studentAnswers[num] || "-";
+                let isCorrect = false;
+
+                if (keyData.tipe === "pg") {
+                    isCorrect = (sAnswer === kAnswer);
+                } else {
+                    // Untuk isian singkat: cocokkan apakah jawaban siswa mengandung kata kunci (case-insensitive)
+                    isCorrect = sAnswer !== "-" && (sAnswer.includes(kAnswer) || kAnswer.includes(sAnswer));
+                }
+
+                if (isCorrect) correctCount++;
+
+                detailsHtml += `
+                    <tr class="${isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40'}">
+                        <td class="py-2 px-3 font-bold">${num}</td>
+                        <td class="py-2 px-3 font-mono">${sAnswer}</td>
+                        <td class="py-2 px-3 font-mono font-semibold text-slate-700">${kAnswer}</td>
+                        <td class="py-2 px-3">
+                            ${isCorrect 
+                                ? '<span class="text-emerald-700 font-bold text-xs">✔ Benar</span>' 
+                                : '<span class="text-rose-600 font-bold text-xs">✘ Salah</span>'}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const wrongCount = totalQuestions - correctCount;
+            const finalScore = Math.round((correctCount / totalQuestions) * 100);
+
+            document.getElementById("res-badge").innerText = `Kelas ${kelas} - ${jenis}`;
+            document.getElementById("res-student").innerText = studentName;
+            document.getElementById("res-score").innerText = finalScore;
+            document.getElementById("res-total").innerText = totalQuestions;
+            document.getElementById("res-correct").innerText = correctCount;
+            document.getElementById("res-wrong").innerText = wrongCount;
+            document.getElementById("res-details-body").innerHTML = detailsHtml;
+
+            document.getElementById("result-card").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
