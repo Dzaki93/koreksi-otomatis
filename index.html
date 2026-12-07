@@ -3,14 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Koreksi Otomatis - Perbaikan & Pengayaan</title>
-    <!-- Tailwind CSS untuk tampilan modern & responsif -->
+    <title>Koreksi Otomatis - Perbaikan & Pengayaan (Kelas 7 & 9)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Tesseract.js untuk membaca teks dari foto (OCR) -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-    <!-- Mammoth.js untuk membaca file .docx -->
     <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
-    <!-- SheetJS untuk membaca file .xlsx, .xls, .csv, .ods -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         .loader {
@@ -28,10 +24,10 @@
 
     <!-- Header -->
     <header class="bg-blue-700 text-white shadow-md">
-        <div class="max-w-4xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
             <div>
-                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Sistem Koreksi Digital</h1>
-                <p class="text-blue-100 text-xs sm:text-sm">Pemindai Jawaban Perbaikan & Pengayaan (Kelas 7 & 9)</p>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Sistem Koreksi Digital Bahasa Indonesia</h1>
+                <p class="text-blue-100 text-xs sm:text-sm">Rubrik & Kunci Otomatis — Perbaikan & Pengayaan (Kelas 7 & 9)</p>
             </div>
             <div class="flex bg-blue-800 p-1 rounded-lg">
                 <button onclick="switchTab('koreksi')" id="tab-koreksi" class="px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-blue-800 shadow transition">
@@ -44,13 +40,11 @@
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-4 py-6">
+    <main class="max-w-5xl mx-auto px-4 py-6">
 
-        <!-- Banner Info Tautan Aktif -->
-        <div id="shared-banner" class="hidden mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-xl flex items-center justify-between">
-            <div class="text-sm">
-                <span class="font-bold">Mode Tautan Dibagikan Aktif!</span> Kunci jawaban telah dimuat otomatis dari tautan yang Anda buka.
-            </div>
+        <!-- Banner Tautan Aktif -->
+        <div id="shared-banner" class="hidden mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-xl">
+            <span class="font-bold">Mode Tautan Dibagikan Aktif!</span> Kunci jawaban & pengaturan rubrik telah dimuat otomatis dari tautan yang dibuka.
         </div>
 
         <!-- ==================== TAB 1: KOREKSI JAWABAN ==================== -->
@@ -68,7 +62,7 @@
                     <div>
                         <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Jenis Program</label>
                         <select id="eval-jenis" onchange="loadActiveKeyPreview()" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
-                            <option value="Perbaikan">Perbaikan (Remedial)</option>
+                            <option value="Perbaikan">Perbaikan</option>
                             <option value="Pengayaan">Pengayaan</option>
                         </select>
                     </div>
@@ -78,7 +72,7 @@
                     </div>
                 </div>
 
-                <!-- Status Ketersediaan Kunci -->
+                <!-- Status Kunci -->
                 <div id="key-status-box" class="mt-4 p-3 rounded-lg bg-slate-100 text-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <span id="key-status-text" class="text-slate-600">Memeriksa kunci jawaban...</span>
                     <button onclick="switchTab('kunci')" class="text-blue-600 font-semibold hover:underline text-xs shrink-0">Atur / Hapus Kunci &rarr;</button>
@@ -88,7 +82,7 @@
             <!-- Area Foto / Upload Jawaban -->
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                 <h2 class="text-lg font-bold text-slate-800 mb-2">2. Foto atau Unggah Lembar Jawaban Siswa</h2>
-                <p id="eval-format-hint" class="text-xs text-slate-500 mb-4">Pastikan tulisan jelas, pencahayaan terang, dan nomor soal berurutan per baris.</p>
+                <p id="eval-format-hint" class="text-xs text-slate-600 bg-blue-50/70 border border-blue-200 p-3 rounded-xl mb-4"></p>
 
                 <div class="border-2 border-dashed border-blue-300 rounded-xl p-6 text-center bg-blue-50/40 hover:bg-blue-50 transition">
                     <input type="file" id="image-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event)">
@@ -112,10 +106,9 @@
                                 </div>
                             </div>
 
-                            <!-- Teks Terbaca (Bisa diedit jika ada salah baca OCR) -->
                             <div id="ocr-result-box" class="hidden space-y-2">
-                                <label class="block text-xs font-bold text-slate-600 uppercase">Hasil Pembacaan Foto (Dapat dikoreksi manual jika buram):</label>
-                                <textarea id="ocr-raw-text" rows="6" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                                <label class="block text-xs font-bold text-slate-600 uppercase">Hasil Pembacaan Foto (Dapat diedit manual jika ada salah baca):</label>
+                                <textarea id="ocr-raw-text" rows="7" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                                 <button onclick="gradeAnswers()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
                                     ⚡ Hitung Nilai Sekarang
                                 </button>
@@ -129,42 +122,43 @@
             <div id="result-card" class="hidden bg-white p-6 rounded-2xl shadow-md border-2 border-blue-500 space-y-4">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 gap-3">
                     <div>
-                        <span id="res-badge" class="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Kelas 7 - Perbaikan</span>
+                        <span id="res-badge" class="text-xs font-bold uppercase px-2.5 py-1 rounded-full bg-blue-100 text-blue-800"></span>
                         <h3 id="res-student" class="text-xl font-bold text-slate-800 mt-1">Hasil Penilaian Siswa</h3>
                         <p id="res-scoring-info" class="text-xs text-slate-500 mt-0.5"></p>
+                        <p id="res-kkm-status" class="text-xs font-bold mt-1"></p>
                     </div>
                     <div class="text-left sm:text-right bg-slate-900 text-white px-5 py-3 rounded-xl">
-                        <p class="text-xs text-slate-300 uppercase">Skor Akhir</p>
+                        <p class="text-xs text-slate-300 uppercase">Nilai Akhir (Maks 100)</p>
                         <p id="res-score" class="text-3xl font-extrabold text-emerald-400">0</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-3 text-center">
                     <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                        <p class="text-xs text-slate-500">Total Soal</p>
+                        <p class="text-xs text-slate-500">Butir Dinilai</p>
                         <p id="res-total" class="text-lg font-bold text-slate-800">0</p>
                     </div>
                     <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
-                        <p class="text-xs text-emerald-700">Benar / Tuntas</p>
+                        <p class="text-xs text-emerald-700">Skor Penuh</p>
                         <p id="res-correct" class="text-lg font-bold text-emerald-700">0</p>
                     </div>
-                    <div class="bg-rose-50 p-3 rounded-lg border border-rose-200">
-                        <p class="text-xs text-rose-700">Salah / Kurang</p>
-                        <p id="res-wrong" class="text-lg font-bold text-rose-700">0</p>
+                    <div class="bg-amber-50 p-3 rounded-lg border border-amber-200">
+                        <p class="text-xs text-amber-700">Parsial / Kurang / Salah</p>
+                        <p id="res-wrong" class="text-lg font-bold text-amber-700">0</p>
                     </div>
                 </div>
 
                 <div>
-                    <h4 class="text-sm font-bold text-slate-700 mb-2">Rincian Analisis & Penskoran Per Nomor:</h4>
+                    <h4 class="text-sm font-bold text-slate-700 mb-2">Rincian Analisis & Skor Per Butir:</h4>
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm text-left border-collapse">
                             <thead>
                                 <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
-                                    <th class="py-2 px-3">No</th>
+                                    <th class="py-2 px-3">Butir</th>
                                     <th class="py-2 px-3">Jawaban Siswa</th>
-                                    <th class="py-2 px-3">Kunci Jawaban</th>
-                                    <th class="py-2 px-3">Poin Soal</th>
-                                    <th class="py-2 px-3">Status</th>
+                                    <th class="py-2 px-3">Kunci / Acuan</th>
+                                    <th class="py-2 px-3">Skor</th>
+                                    <th class="py-2 px-3">Keterangan</th>
                                 </tr>
                             </thead>
                             <tbody id="res-details-body" class="divide-y divide-slate-200"></tbody>
@@ -179,13 +173,13 @@
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-800">Upload / Atur / Hapus Kunci Jawaban</h2>
-                        <p class="text-xs text-slate-500">Format & penskoran otomatis menyesuaikan kategori: Kelas 7 (Full Isian/Esai), Kelas 9 Perbaikan (PG & Isian), Kelas 9 Pengayaan (Full PG).</p>
+                        <h2 class="text-lg font-bold text-slate-800">Upload / Atur / Hapus Kunci & Rubrik</h2>
+                        <p class="text-xs text-slate-500">Disesuaikan dengan pedoman penskoran Kelas 7 (Perbaikan & Pengayaan) dan Kelas 9 (Perbaikan & Pengayaan).</p>
                     </div>
                     <span id="setup-rule-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800 self-start"></span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pilih Kelas</label>
                         <select id="setup-kelas" onchange="onSetupCategoryChange()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-slate-50">
@@ -200,41 +194,40 @@
                             <option value="Pengayaan">Pengayaan</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mode Penskoran Kategori</label>
-                        <input type="text" id="setup-mode-display" readonly class="w-full border border-slate-200 rounded-lg px-3 py-2 bg-slate-100 text-xs font-semibold text-slate-700">
-                    </div>
                 </div>
 
-                <div id="setup-format-guide" class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900"></div>
+                <div id="setup-format-guide" class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-slate-800 space-y-1"></div>
 
-                <!-- Opsi Upload Semua Jenis File atau Ketik Manual -->
+                <!-- Upload Semua Jenis File -->
                 <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span class="text-xs text-slate-600">Unggah file kunci jawaban (boleh semua jenis file: <code>.txt</code>, <code>.csv</code>, <code>.docx</code>, <code>.xlsx</code>, dll.):</span>
+                    <span class="text-xs text-slate-600">Unggah file kunci jawaban / rubrik (boleh semua jenis file: <code>.txt</code>, <code>.csv</code>, <code>.docx</code>, <code>.xlsx</code>, dll.):</span>
                     <input type="file" id="key-file-upload" accept="*/*" onchange="importKeyFile(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Daftar Kunci Jawaban (Satu nomor per baris)</label>
-                    <textarea id="setup-kunci-text" rows="8" class="w-full border border-slate-300 rounded-lg p-3 text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Daftar Kunci Jawaban / Acuan Penskoran (Satu nomor/butir per baris)</label>
+                    <textarea id="setup-kunci-text" rows="12" class="w-full border border-slate-300 rounded-lg p-3 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                 </div>
 
                 <div class="flex flex-wrap gap-3">
-                    <button onclick="saveAnswerKey()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
-                        💾 Simpan Kunci Jawaban
+                    <button onclick="saveAnswerKey()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+                        💾 Simpan Kunci
                     </button>
-                    <button onclick="deleteCurrentAnswerKey()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
+                    <button onclick="resetSingleCategoryDefault()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+                        ↺ Muat Bawaan Rubrik
+                    </button>
+                    <button onclick="deleteCurrentAnswerKey()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
                         🗑️ Hapus Kunci Kategori Ini
                     </button>
-                    <button onclick="generateShareLink()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition">
-                        🔗 Buat Link Publik (Untuk Dibagikan)
+                    <button onclick="generateShareLink()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-lg shadow transition text-sm">
+                        🔗 Buat Link Publik
                     </button>
                 </div>
 
                 <!-- Kotak Link Publik -->
                 <div id="share-box" class="hidden mt-4 p-4 bg-indigo-50 border border-indigo-200 rounded-xl space-y-2">
                     <p class="text-xs font-bold text-indigo-900">Tautan Siap Dibagikan ke Semua Orang:</p>
-                    <p class="text-xs text-indigo-700">Siapa pun yang membuka tautan ini otomatis memiliki kunci jawaban kelas 7 & 9 (Perbaikan & Pengayaan) yang aktif saat ini.</p>
+                    <p class="text-xs text-indigo-700">Siapa pun yang membuka tautan ini otomatis memiliki kunci jawaban & rubrik yang sedang aktif.</p>
                     <div class="flex gap-2">
                         <input type="text" id="share-url-input" readonly class="w-full text-xs bg-white border border-indigo-300 rounded-lg px-3 py-2 text-slate-700">
                         <button onclick="copyShareLink()" class="bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-indigo-800 shrink-0">Salin</button>
@@ -257,31 +250,122 @@
     </main>
 
     <script>
-        // Konfigurasi aturan jenis soal & penskoran per kategori
-        const CATEGORY_RULES = {
-            "7_Perbaikan": {
-                mode: "esai",
-                label: "Full Isian / Esai Panjang (Skor Kata Kunci & Parsial)",
-                guide: "<strong>Kelas 7 - Perbaikan:</strong> Full isian/esai panjang. Sistem menilai berdasarkan kecocokan kata kunci utama serta memberikan nilai parsial jika sebagian poin esai/uraian terpenuhi.<br>Contoh: <code>1. teks deskripsi menggambarkan objek secara rinci</code>",
-                hint: "Kelas 7 Perbaikan (Isian/Esai): Tulis jawaban per nomor secara jelas (contoh: <code>1. teks deskripsi menggambarkan objek secara rinci</code>)."
-            },
-            "7_Pengayaan": {
-                mode: "esai",
-                label: "Full Isian / Esai Panjang (Skor Kata Kunci & Parsial)",
-                guide: "<strong>Kelas 7 - Pengayaan:</strong> Full isian/esai panjang. Sistem menilai berdasarkan kecocokan kata kunci utama serta memberikan nilai parsial jika sebagian gagasan esai terpenuhi.<br>Contoh: <code>1. majas personifikasi menghidupkan benda mati</code>",
-                hint: "Kelas 7 Pengayaan (Isian/Esai): Tulis jawaban per nomor secara jelas (contoh: <code>1. majas personifikasi menghidupkan benda mati</code>)."
+        // Konfigurasi & Rubrik Bawaan sesuai dokumen Kelas 7 dan Kelas 9
+        const CATEGORY_CONFIG = {
+            "9_Pengayaan": {
+                title: "Pengayaan Kelas 9 (30 Butir, Skor Maks 100)",
+                kkm: null,
+                guide: `
+                    <p class="font-bold">Pedoman Pengayaan Kelas 9 (Skor Maksimal 100):</p>
+                    <ul class="list-disc ml-5 space-y-0.5">
+                        <li><b>PG (No. 1, 5, 9, 11–15, 21–25):</b> 13 butir × 2 = 26 poin.</li>
+                        <li><b>PG Kompleks (No. 2, 7, 16–20, 26–30):</b> 12 butir, maks 3 poin/butir (0 salah = 3, 1 salah = 2, 2 salah = 1, ≥3 salah = 0) → 36 poin.</li>
+                        <li><b>Benar/Salah (No. 3):</b> 4 pernyataan (a, b, c, d) × 1 = 4 poin.</li>
+                        <li><b>Menjodohkan (No. 4):</b> 4 pasangan (1, 2, 3, 4) × 1 = 4 poin.</li>
+                        <li><b>Isian (No. 6):</b> maks 4 poin; <b>Uraian (No. 8):</b> maks 10 poin; <b>Produksi Teks (No. 10):</b> maks 16 poin.</li>
+                    </ul>
+                `,
+                hint: `Format input siswa Kelas 9 Pengayaan: <code>1. B</code>, <code>2. 1, 3</code>, <code>3. a=B, b=S, c=B, d=S</code>, <code>4. 1=C, 2=D, 3=A, 4=B</code>, <code>6. ...</code>, <code>8. ...</code>, <code>10. ...</code>`,
+                defaultRaw: [
+                    "1. B",
+                    "2. 1, 3",
+                    "3. a=B, b=S, c=B, d=S",
+                    "4. 1=C, 2=D, 3=A, 4=B",
+                    "5. B",
+                    "6. Pasar berukuran sempit dengan sirkulasi udara terbatas, namun pedagang dan pembeli tetap bercakap serta menawar secara objektif",
+                    "7. 1, 3, 4",
+                    "8. Teks 1 tujuan subjektif/impresif menggambarkan keindahan pantai dengan pancaindra dan perumpamaan; Teks 5 tujuan objektif memberi informasi faktual komodo dengan data terukur dan ciri fisik",
+                    "9. C",
+                    "10. Kantin sekolah saat jam istirahat ramai pembeli, aroma makanan tercium, suara bersahutan, majas perumpamaan/personifikasi, kalimat efektif",
+                    "11. B", "12. C", "13. B", "14. B", "15. B",
+                    "16. 1, 2, 4", "17. 1, 2, 4", "18. 1, 2, 3", "19. 2, 4", "20. 1, 2, 3",
+                    "21. B", "22. B", "23. B", "24. B", "25. A",
+                    "26. 1, 2, 3", "27. 1, 3, 4", "28. 1, 2, 3", "29. 1, 2, 4", "30. 1, 2, 3"
+                ].join("\n")
             },
             "9_Perbaikan": {
-                mode: "campuran",
-                label: "Campuran PG & Isian (PG Eksak + Isian/Esai Parsial)",
-                guide: "<strong>Kelas 9 - Perbaikan:</strong> Campuran Pilihan Ganda (huruf A–E) dan Isian/Esai. Nomor dengan jawaban 1 huruf (mis. <code>1. A</code>) dinilai sebagai PG, sedangkan nomor dengan kalimat/kata dinilai sebagai Isian/Esai.<br>Contoh: <code>1. A</code> dan <code>2. kalimat persuasif mengajak pembaca</code>",
-                hint: "Kelas 9 Perbaikan (PG & Isian): Gunakan huruf tunggal untuk PG (<code>1. A</code>) dan teks untuk isian (<code>2. kalimat persuasif...</code>)."
+                title: "Perbaikan Kelas 9 (33 Butir, Skor Maks 100)",
+                kkm: null,
+                guide: `
+                    <p class="font-bold">Pedoman Perbaikan Kelas 9 (Skor Maksimal 100):</p>
+                    <ul class="list-disc ml-5 space-y-0.5">
+                        <li><b>PG (No. 3, 4, 7, 11, 14, 16, 19, 21, 24, 28, 29):</b> 11 butir × 2 = 22 poin.</li>
+                        <li><b>PG Kompleks (No. 1, 6, 10, 13, 17, 23, 26):</b> 7 butir, maks 3 poin/butir (berdasarkan jumlah kekeliruan pilihan) → 21 poin.</li>
+                        <li><b>Iya – Tidak (No. 5, 9, 12, 20, 22, 30):</b> 6 butir × 3 poin (1 poin per pernyataan a, b, c) → 18 poin.</li>
+                        <li><b>Setuju – Tidak Setuju (No. 2, 8, 15, 18, 25, 27):</b> 6 butir × 3 poin (1 poin per pernyataan a, b, c) → 18 poin.</li>
+                        <li><b>Uraian / Esai (No. 31, 32, 33):</b> 3 butir (No. 31 maks 8, No. 32 maks 7, No. 33 maks 6 → total 21 poin; skala dinormalisasi ke 100).</li>
+                    </ul>
+                `,
+                hint: `Format input siswa Kelas 9 Perbaikan: PG (<code>3. B</code>), PGK (<code>1. 1, 3</code>), Iya-Tidak / Setuju-Tidak Setuju (<code>2. a=S, b=TS, c=S</code> atau <code>5. a=I, b=T, c=I</code>), Esai (<code>31. ...</code>).`,
+                defaultRaw: [
+                    "1. 1, 3",
+                    "2. a=S, b=TS, c=S",
+                    "3. B", "4. B",
+                    "5. a=I, b=T, c=I",
+                    "6. 1, 3, 4", "7. C",
+                    "8. a=S, b=TS, c=S",
+                    "9. a=T, b=I, c=T",
+                    "10. 1, 2, 4", "11. B",
+                    "12. a=T, b=I, c=T",
+                    "13. 1, 2, 4", "14. B",
+                    "15. a=S, b=TS, c=S",
+                    "16. C", "17. 1, 2, 3",
+                    "18. a=S, b=TS, c=S",
+                    "19. B",
+                    "20. a=T, b=I, c=I",
+                    "21. B",
+                    "22. a=T, b=I, c=T",
+                    "23. 1, 2, 3", "24. B",
+                    "25. a=S, b=TS, c=S",
+                    "26. 1, 2, 3",
+                    "27. a=S, b=S, c=TS",
+                    "28. B", "29. A",
+                    "30. a=T, b=I, c=T",
+                    "31. Citraan penglihatan dinding biru muda dan rak kayu cokelat; citraan pendengaran suara halaman buku dibalik; kalimat deskripsi kantin",
+                    "32. Teks 3 rekon pribadi sudut pandang orang pertama aku kami; Teks 4 rekon faktual orang ketiga; ringkasan peristiwa kronologis",
+                    "33. Kalimat ajakan persuasif bersemangat untuk mendaftar dan alasan menggunakan kata kerja ajakan serta kebanggaan kelas"
+                ].join("\n")
             },
-            "9_Pengayaan": {
-                mode: "pg",
-                label: "Full Pilihan Ganda (Skor Benar/Salah Eksak)",
-                guide: "<strong>Kelas 9 - Pengayaan:</strong> Full Pilihan Ganda (A/B/C/D/E). Setiap butir soal dinilai benar (100%) jika huruf pilihan sesuai kunci dan salah (0%) jika tidak sesuai.<br>Contoh: <code>1. A</code>, <code>2. C</code>, <code>3. B</code>",
-                hint: "Kelas 9 Pengayaan (Full PG): Pastikan setiap nomor menunjukkan huruf pilihan (contoh: <code>1. A</code>, <code>2. C</code>)."
+            "7_Pengayaan": {
+                title: "Pengayaan Kelas 7 (Rubrik Karangan, KKM 88, Maks 100)",
+                kkm: 88,
+                guide: `
+                    <p class="font-bold">Pedoman Pengayaan Kelas 7 (Skor Maksimal 100, KKM 88):</p>
+                    <ul class="list-disc ml-5 space-y-0.5">
+                        <li>Siswa memilih <b>1 soal</b> (Soal 1: Cerita Fantasi atau Soal 2: Teks Prosedur Budaya Daerah). Jika mengerjakan keduanya, diambil skor tertinggi.</li>
+                        <li>Tulis acuan/poin kunci per aspek pada format <code>1. ...</code> s.d. <code>8. ...</code>. Sistem menilai kecocokan kata kunci & kelengkapan poin secara proporsional hingga skala 100.</li>
+                    </ul>
+                `,
+                hint: `Format input siswa Kelas 7 Pengayaan: Tulis jawaban karangan (Cerita Fantasi atau Teks Prosedur Budaya Daerah). Anda bisa menandai <code>Soal 1:</code> atau <code>Soal 2:</code> di awal teks.`,
+                defaultRaw: [
+                    "1. Jenis cerita fantasi disebut dan dijelaskan alasannya sesuai ciri jenis serta cerita",
+                    "2. Struktur cerita memuat orientasi, komplikasi, resolusi, dan minimal empat paragraf",
+                    "3. Tokoh anak, latar dunia ajaib, dan tema menyelamatkan lingkungan tergambar jelas",
+                    "4. Latar pancaindra penglihatan, pendengaran, penciuman, perabaan atau pengecapan tergambar hidup",
+                    "5. Majas personifikasi, simile, atau hiperbola digunakan tepat minimal dua majas",
+                    "6. Amanat tersirat dapat disimpulkan dari alur dan tindakan tokoh sesuai tema",
+                    "7. Kebahasaan, ejaan, tanda baca, diksi, dan kalimat efektif tepat",
+                    "8. Gagasan orisinal, alur runtut, dan cerita utuh dari awal sampai akhir"
+                ].join("\n")
+            },
+            "7_Perbaikan": {
+                title: "Perbaikan Kelas 7 (Paket Soal, KKM 88, Maks 100)",
+                kkm: 88,
+                guide: `
+                    <p class="font-bold">Pedoman Perbaikan Kelas 7 (Skor Maksimal 100, KKM 88):</p>
+                    <ul class="list-disc ml-5 space-y-0.5">
+                        <li>Siswa menjawab 3 bagian: <b>Soal 1 atau 2</b> (bobot 30), <b>Soal 3 atau 4</b> (bobot 35), dan <b>Soal 5</b> (bobot 35). Jika 2 soal dalam satu pilihan dijawab, diambil skor tertinggi.</li>
+                        <li>Isi kunci/acuan per nomor pada textarea di bawah (bisa 5 butir sesuai soal 1–5 atau rincian per nomor).</li>
+                    </ul>
+                `,
+                hint: `Format input siswa Kelas 7 Perbaikan: Tulis nomor soal yang dikerjakan, misalnya <code>1. ...</code> atau <code>2. ...</code>, <code>3. ...</code> atau <code>4. ...</code>, dan <code>5. ...</code>.`,
+                defaultRaw: [
+                    "1. Objek kebun nenek di belakang rumah, ciri bagian kebun, pancaindra, dan kalimat lengkap",
+                    "2. Pancaindra dilihat, didengar, dicium, dirasakan, dan perasaan penulis di kebun",
+                    "3. Tokoh utama Sinta, watak awal dan perubahan watak, peristiwa ajaib, dan kebahasaan",
+                    "4. Orientasi, komplikasi, resolusi, amanat/pesan, dan bahasa sendiri dalam tiga paragraf",
+                    "5. Tujuan teks prosedur, bahan dan alat, langkah urut, kalimat perintah, dan kalimat larangan"
+                ].join("\n")
             }
         };
 
@@ -289,27 +373,31 @@
 
         function getEmptyDatabase() {
             return {
-                "7_Perbaikan": { mode: "esai", raw: "" },
-                "7_Pengayaan": { mode: "esai", raw: "" },
-                "9_Perbaikan": { mode: "campuran", raw: "" },
-                "9_Pengayaan": { mode: "pg", raw: "" }
+                "9_Pengayaan": { raw: "" },
+                "9_Perbaikan": { raw: "" },
+                "7_Pengayaan": { raw: "" },
+                "7_Perbaikan": { raw: "" }
             };
         }
 
+        function getDefaultDatabase() {
+            const db = {};
+            Object.keys(CATEGORY_CONFIG).forEach(k => {
+                db[k] = { raw: CATEGORY_CONFIG[k].defaultRaw };
+            });
+            return db;
+        }
+
         function normalizeDatabase(db) {
-            const base = getEmptyDatabase();
-            Object.keys(base).forEach(keyId => {
-                if (db && db[keyId]) {
-                    base[keyId] = {
-                        mode: CATEGORY_RULES[keyId].mode,
-                        raw: typeof db[keyId].raw === "string" ? db[keyId].raw : ""
-                    };
+            const base = getDefaultDatabase();
+            Object.keys(base).forEach(k => {
+                if (db && db[k] && typeof db[k].raw === "string") {
+                    base[k] = { raw: db[k].raw };
                 }
             });
             return base;
         }
 
-        // Inisialisasi saat halaman dimuat
         window.onload = function() {
             const hash = window.location.hash;
             if (hash && hash.startsWith("#data=")) {
@@ -317,10 +405,9 @@
                     const encoded = hash.replace("#data=", "");
                     const decodedJson = decodeURIComponent(escape(atob(encoded)));
                     keyDatabase = normalizeDatabase(JSON.parse(decodedJson));
-                    localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+                    localStorage.setItem("kunci_koreksi_v2", JSON.stringify(keyDatabase));
                     document.getElementById("shared-banner").classList.remove("hidden");
                 } catch (e) {
-                    console.error("Gagal membaca data dari tautan:", e);
                     loadFromLocalStorage();
                 }
             } else {
@@ -333,20 +420,19 @@
         };
 
         function loadFromLocalStorage() {
-            const saved = localStorage.getItem("kunci_koreksi_db");
+            const saved = localStorage.getItem("kunci_koreksi_v2");
             if (saved) {
                 keyDatabase = normalizeDatabase(JSON.parse(saved));
             } else {
-                keyDatabase = getEmptyDatabase();
-                localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+                keyDatabase = getDefaultDatabase();
+                localStorage.setItem("kunci_koreksi_v2", JSON.stringify(keyDatabase));
             }
         }
 
         function persistDatabase() {
-            localStorage.setItem("kunci_koreksi_db", JSON.stringify(keyDatabase));
+            localStorage.setItem("kunci_koreksi_v2", JSON.stringify(keyDatabase));
         }
 
-        // Navigasi Tab
         function switchTab(tab) {
             const secKoreksi = document.getElementById("section-koreksi");
             const secKunci = document.getElementById("section-kunci");
@@ -369,74 +455,42 @@
             }
         }
 
-        // Menentukan jenis per item untuk mode campuran PG & Isian
-        function resolveItemType(categoryMode, answerText) {
-            if (categoryMode === "pg") return "pg";
-            if (categoryMode === "esai") return "esai";
-            // Mode campuran: jika jawaban berupa 1 huruf A-E (atau diikuti tanda titik/kurung saja), anggap PG
-            const trimmed = answerText.trim().toUpperCase();
-            if (/^[A-E]$/.test(trimmed)) return "pg";
-            return "esai";
-        }
-
-        // Parsing teks menjadi objek { 1: { type: "pg"|"esai", value: "..." } }
-        function parseAnswers(rawText, categoryMode) {
-            const lines = rawText.split(/\r?\n/);
-            const parsed = {};
-            let currentNum = null;
+        function parseNumberedLines(rawText) {
+            const lines = (rawText || "").split(/\r?\n/);
+            const map = {};
+            let lastNum = null;
 
             lines.forEach(line => {
                 const clean = line.trim();
                 if (!clean) return;
-
-                const match = clean.match(/^(\d{1,3})[\.\)\:\-\s]+(.+)$/);
-                if (match) {
-                    const num = parseInt(match[1], 10);
-                    const rawVal = match[2].trim();
-                    let finalVal = rawVal.toUpperCase();
-
-                    if (categoryMode === "pg") {
-                        const letterMatch = finalVal.match(/^[A-E]/);
-                        finalVal = letterMatch ? letterMatch[0] : finalVal;
-                        parsed[num] = { type: "pg", value: finalVal };
-                    } else if (categoryMode === "esai") {
-                        parsed[num] = { type: "esai", value: rawVal };
-                    } else {
-                        // Mode campuran (Kelas 9 Perbaikan)
-                        if (/^[A-E]([\.\)\s]|$)/i.test(rawVal)) {
-                            const letter = rawVal.match(/^[A-E]/i)[0].toUpperCase();
-                            parsed[num] = { type: "pg", value: letter };
-                        } else {
-                            parsed[num] = { type: "esai", value: rawVal };
-                        }
-                    }
-                    currentNum = num;
-                } else if (currentNum !== null && categoryMode !== "pg" && parsed[currentNum]?.type === "esai") {
-                    // Lanjutan esai panjang pada baris berikutnya
-                    parsed[currentNum].value += " " + clean;
+                const m = clean.match(/^(\d{1,3})[\.\)\:\-\s]+(.+)$/);
+                if (m) {
+                    const num = parseInt(m[1], 10);
+                    map[num] = m[2].trim();
+                    lastNum = num;
+                } else if (lastNum !== null) {
+                    map[lastNum] += " " + clean;
                 }
             });
-
-            return parsed;
+            return map;
         }
 
         function loadActiveKeyPreview() {
             const kelas = document.getElementById("eval-kelas").value;
             const jenis = document.getElementById("eval-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-            const rule = CATEGORY_RULES[keyId];
-            const data = keyDatabase[keyId];
-            const statusText = document.getElementById("key-status-text");
-            const formatHint = document.getElementById("eval-format-hint");
+            const cfg = CATEGORY_CONFIG[keyId];
+            const raw = keyDatabase[keyId]?.raw || "";
+            const count = Object.keys(parseNumberedLines(raw)).length;
 
-            formatHint.innerHTML = rule.hint;
+            document.getElementById("eval-format-hint").innerHTML = cfg.hint;
 
-            if (data && data.raw.trim() !== "") {
-                const parsed = parseAnswers(data.raw, rule.mode);
-                const count = Object.keys(parsed).length;
-                statusText.innerHTML = `✅ Kunci aktif: <strong>Kelas ${kelas} (${jenis})</strong> &bull; ${count} soal &bull; <span class="text-blue-700 font-medium">${rule.label}</span>`;
+            if (raw.trim() !== "") {
+                document.getElementById("key-status-text").innerHTML =
+                    `✅ Kunci aktif: <strong>${cfg.title}</strong> &bull; ${count} butir kunci/rubrik siap.`;
             } else {
-                statusText.innerHTML = `⚠️ Kunci jawaban untuk <strong>Kelas ${kelas} (${jenis})</strong> belum diisi/sudah dihapus. <span class="text-slate-500">(${rule.label})</span>`;
+                document.getElementById("key-status-text").innerHTML =
+                    `⚠️ Kunci jawaban untuk <strong>${cfg.title}</strong> sedang kosong/dihapus.`;
             }
         }
 
@@ -444,85 +498,72 @@
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-            const rule = CATEGORY_RULES[keyId];
-            const data = keyDatabase[keyId] || { mode: rule.mode, raw: "" };
+            const cfg = CATEGORY_CONFIG[keyId];
 
-            document.getElementById("setup-rule-badge").innerText = `Kelas ${kelas} • ${jenis}`;
-            document.getElementById("setup-mode-display").value = rule.label;
-            document.getElementById("setup-format-guide").innerHTML = rule.guide;
-            document.getElementById("setup-kunci-text").value = data.raw || "";
+            document.getElementById("setup-rule-badge").innerText = cfg.title;
+            document.getElementById("setup-format-guide").innerHTML = cfg.guide;
+            document.getElementById("setup-kunci-text").value = keyDatabase[keyId]?.raw || "";
         }
 
-        // Upload semua jenis file kunci jawaban
         function importKeyFile(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const fileName = file.name.toLowerCase();
-            const targetTextarea = document.getElementById("setup-kunci-text");
+            const target = document.getElementById("setup-kunci-text");
 
-            // 1. File Word (.docx)
             if (fileName.endsWith(".docx") && window.mammoth) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = e => {
                     mammoth.extractRawText({ arrayBuffer: e.target.result })
-                        .then(result => {
-                            targetTextarea.value = result.value.trim();
-                            alert(`Berhasil memuat kunci dari file Word: ${file.name}`);
+                        .then(res => {
+                            target.value = res.value.trim();
+                            alert(`Berhasil memuat kunci dari Word: ${file.name}`);
                         })
-                        .catch(err => {
-                            alert("Gagal membaca file .docx: " + err.message);
-                        });
+                        .catch(err => alert("Gagal membaca .docx: " + err.message));
                 };
                 reader.readAsArrayBuffer(file);
                 return;
             }
 
-            // 2. File Spreadsheet (.xlsx, .xls, .ods, .csv)
             if ((fileName.endsWith(".xlsx") || fileName.endsWith(".xls") || fileName.endsWith(".ods") || fileName.endsWith(".csv")) && window.XLSX) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = e => {
                     try {
-                        const data = new Uint8Array(e.target.result);
-                        const workbook = XLSX.read(data, { type: "array" });
-                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
-
-                        const formattedLines = rows
-                            .filter(row => Array.isArray(row) && row.some(cell => String(cell || "").trim() !== ""))
-                            .map((row, idx) => {
-                                const cells = row.map(c => String(c || "").trim()).filter(Boolean);
+                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+                        const sheet = wb.Sheets[wb.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                        const lines = rows
+                            .filter(r => Array.isArray(r) && r.some(c => String(c || "").trim() !== ""))
+                            .map((r, idx) => {
+                                const cells = r.map(c => String(c || "").trim()).filter(Boolean);
                                 if (cells.length >= 2 && /^\d+\.?$/.test(cells[0])) {
-                                    const num = cells[0].replace(/\.$/, "");
-                                    return `${num}. ${cells.slice(1).join(" ")}`;
+                                    return `${cells[0].replace(/\.$/, "")}. ${cells.slice(1).join(" ")}`;
                                 }
                                 if (cells.length === 1 && /^\d+[\.\)\:\-\s]/.test(cells[0])) {
                                     return cells[0];
                                 }
                                 return `${idx + 1}. ${cells.join(" ")}`;
                             });
-
-                        targetTextarea.value = formattedLines.join("\n");
-                        alert(`Berhasil memuat kunci dari file spreadsheet: ${file.name}`);
+                        target.value = lines.join("\n");
+                        alert(`Berhasil memuat kunci dari spreadsheet: ${file.name}`);
                     } catch (err) {
-                        alert("Gagal membaca file spreadsheet: " + err.message);
+                        alert("Gagal membaca spreadsheet: " + err.message);
                     }
                 };
                 reader.readAsArrayBuffer(file);
                 return;
             }
 
-            // 3. Semua file lainnya dibaca sebagai teks
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = e => {
                 const content = e.target.result || "";
-                const nonPrintableCount = (content.match(/[\x00-\x08\x0E-\x1F]/g) || []).length;
-                if (content.length > 0 && nonPrintableCount / content.length > 0.1) {
-                    alert(`File "${file.name}" berisi format biner yang tidak dapat dibaca sebagai teks. Gunakan file teks (.txt/.csv), .docx, atau .xlsx.`);
+                const nonPrintable = (content.match(/[\x00-\x08\x0E-\x1F]/g) || []).length;
+                if (content.length > 0 && nonPrintable / content.length > 0.1) {
+                    alert(`File "${file.name}" berupa format biner yang tidak dapat dibaca sebagai teks.`);
                     return;
                 }
-                targetTextarea.value = content.trim();
-                alert(`Berhasil memuat isi file: ${file.name}`);
+                target.value = content.trim();
+                alert(`Berhasil memuat file: ${file.name}`);
             };
             reader.readAsText(file);
         }
@@ -531,80 +572,72 @@
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-            const rule = CATEGORY_RULES[keyId];
-            const raw = document.getElementById("setup-kunci-text").value;
-
-            keyDatabase[keyId] = { mode: rule.mode, raw };
+            keyDatabase[keyId] = { raw: document.getElementById("setup-kunci-text").value };
             persistDatabase();
-
             renderSummaryCards();
             loadActiveKeyPreview();
-            alert(`Kunci jawaban Kelas ${kelas} - ${jenis} berhasil disimpan!`);
+            alert(`Kunci & rubrik ${CATEGORY_CONFIG[keyId].title} berhasil disimpan!`);
+        }
+
+        function resetSingleCategoryDefault() {
+            const kelas = document.getElementById("setup-kelas").value;
+            const jenis = document.getElementById("setup-jenis").value;
+            const keyId = `${kelas}_${jenis}`;
+            keyDatabase[keyId] = { raw: CATEGORY_CONFIG[keyId].defaultRaw };
+            document.getElementById("setup-kunci-text").value = keyDatabase[keyId].raw;
+            persistDatabase();
+            renderSummaryCards();
+            loadActiveKeyPreview();
+            alert(`Rubrik bawaan ${CATEGORY_CONFIG[keyId].title} dimuat kembali.`);
         }
 
         function deleteCurrentAnswerKey() {
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-
-            if (!confirm(`Yakin ingin menghapus kunci jawaban Kelas ${kelas} - ${jenis}?`)) return;
-
-            keyDatabase[keyId] = { mode: CATEGORY_RULES[keyId].mode, raw: "" };
-            persistDatabase();
+            if (!confirm(`Hapus kunci jawaban ${CATEGORY_CONFIG[keyId].title}?`)) return;
+            keyDatabase[keyId] = { raw: "" };
             document.getElementById("setup-kunci-text").value = "";
-
+            persistDatabase();
             renderSummaryCards();
             loadActiveKeyPreview();
-            alert(`Kunci jawaban Kelas ${kelas} - ${jenis} telah dihapus.`);
+            alert("Kunci kategori ini telah dihapus.");
         }
 
         function clearAllAnswerKeys() {
-            if (!confirm("Yakin ingin menghapus SEMUA kunci jawaban (Kelas 7 & 9, Perbaikan & Pengayaan)?")) return;
-
+            if (!confirm("Hapus SEMUA kunci jawaban pada semua kategori?")) return;
             keyDatabase = getEmptyDatabase();
-            persistDatabase();
             document.getElementById("setup-kunci-text").value = "";
-
+            persistDatabase();
             renderSummaryCards();
             loadActiveKeyPreview();
-            alert("Semua kunci jawaban telah dihapus.");
+            alert("Semua kunci telah dihapus.");
         }
 
         function renderSummaryCards() {
             const container = document.getElementById("saved-keys-summary");
-            const categories = [
-                { id: "7_Perbaikan", label: "Kelas 7 - Perbaikan" },
-                { id: "7_Pengayaan", label: "Kelas 7 - Pengayaan" },
-                { id: "9_Perbaikan", label: "Kelas 9 - Perbaikan" },
-                { id: "9_Pengayaan", label: "Kelas 9 - Pengayaan" }
-            ];
-
-            container.innerHTML = categories.map(cat => {
-                const rule = CATEGORY_RULES[cat.id];
-                const item = keyDatabase[cat.id];
-                const count = item ? Object.keys(parseAnswers(item.raw, rule.mode)).length : 0;
+            container.innerHTML = Object.keys(CATEGORY_CONFIG).map(keyId => {
+                const cfg = CATEGORY_CONFIG[keyId];
+                const raw = keyDatabase[keyId]?.raw || "";
+                const count = Object.keys(parseNumberedLines(raw)).length;
                 return `
                     <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-center gap-2">
                         <div>
-                            <p class="font-bold text-slate-800">${cat.label}</p>
-                            <p class="text-xs text-slate-500">${count} butir soal &bull; ${rule.label}</p>
+                            <p class="font-bold text-slate-800">${cfg.title}</p>
+                            <p class="text-xs text-slate-500">${count} butir kunci/rubrik tersimpan</p>
                         </div>
                         <span class="px-2.5 py-1 text-xs font-semibold rounded-full shrink-0 ${count > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
-                            ${count > 0 ? 'Siap' : 'Kosong'}
+                            ${count > 0 ? 'Aktif' : 'Kosong'}
                         </span>
                     </div>
                 `;
             }).join("");
         }
 
-        // Membuat tautan publik berisi kunci jawaban aktif
         function generateShareLink() {
-            const jsonStr = JSON.stringify(keyDatabase);
-            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(keyDatabase))));
             const baseUrl = window.location.href.split("#")[0];
-            const shareUrl = `${baseUrl}#data=${encoded}`;
-
-            document.getElementById("share-url-input").value = shareUrl;
+            document.getElementById("share-url-input").value = `${baseUrl}#data=${encoded}`;
             document.getElementById("share-box").classList.remove("hidden");
         }
 
@@ -613,189 +646,314 @@
             input.select();
             input.setSelectionRange(0, 99999);
             navigator.clipboard.writeText(input.value);
-            alert("Tautan berhasil disalin! Silakan bagikan ke guru atau siswa.");
+            alert("Tautan berhasil disalin!");
         }
 
-        // Proses OCR Gambar Jawaban Siswa
         function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            const previewContainer = document.getElementById("preview-container");
-            const imgPreview = document.getElementById("image-preview");
-            const loadingBox = document.getElementById("ocr-loading");
-            const resultBox = document.getElementById("ocr-result-box");
-            const progressText = document.getElementById("ocr-progress");
-
-            previewContainer.classList.remove("hidden");
-            loadingBox.classList.remove("hidden");
-            resultBox.classList.add("hidden");
+            document.getElementById("preview-container").classList.remove("hidden");
+            document.getElementById("ocr-loading").classList.remove("hidden");
+            document.getElementById("ocr-result-box").classList.add("hidden");
             document.getElementById("result-card").classList.add("hidden");
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                imgPreview.src = e.target.result;
-
-                Tesseract.recognize(
-                    e.target.result,
-                    'ind',
-                    {
-                        logger: m => {
-                            if (m.status === 'recognizing text') {
-                                const pct = Math.round(m.progress * 100);
-                                progressText.innerText = `Membaca teks dari foto (${pct}%)...`;
-                            }
+                document.getElementById("image-preview").src = e.target.result;
+                Tesseract.recognize(e.target.result, "ind", {
+                    logger: m => {
+                        if (m.status === "recognizing text") {
+                            document.getElementById("ocr-progress").innerText =
+                                `Membaca teks dari foto (${Math.round(m.progress * 100)}%)...`;
                         }
                     }
-                ).then(({ data: { text } }) => {
-                    loadingBox.classList.add("hidden");
-                    resultBox.classList.remove("hidden");
+                }).then(({ data: { text } }) => {
+                    document.getElementById("ocr-loading").classList.add("hidden");
+                    document.getElementById("ocr-result-box").classList.remove("hidden");
                     document.getElementById("ocr-raw-text").value = text.trim();
                     gradeAnswers();
                 }).catch(err => {
-                    loadingBox.classList.add("hidden");
+                    document.getElementById("ocr-loading").classList.add("hidden");
                     alert("Gagal memindai gambar: " + err.message);
                 });
             };
             reader.readAsDataURL(file);
         }
 
-        // Normalisasi teks untuk penilaian isian / esai panjang
-        function normalizeText(str) {
-            return String(str || "")
-                .toLowerCase()
-                .replace(/[^a-z0-9\s]/g, " ")
-                .replace(/\s+/g, " ")
-                .trim();
+        // Helper penilaian PG Kompleks (berdasarkan jumlah pilihan yang keliru)
+        function scorePGK(studentStr, keyStr, maxPts) {
+            const parseSet = s => [...new Set((String(s || "").toUpperCase().match(/[1-5]|[A-E]/g) || []))];
+            const sSet = new Set(parseSet(studentStr));
+            const kSet = new Set(parseSet(keyStr));
+            if (kSet.size === 0) return 0;
+
+            let errors = 0;
+            kSet.forEach(item => { if (!sSet.has(item)) errors++; });
+            sSet.forEach(item => { if (!kSet.has(item)) errors++; });
+
+            if (errors === 0) return maxPts;
+            if (errors === 1) return Math.max(0, maxPts * (2 / 3));
+            if (errors === 2) return Math.max(0, maxPts * (1 / 3));
+            return 0;
         }
 
+        // Helper penilaian sub-item (Benar/Salah, Iya/Tidak, Setuju/Tidak Setuju, Menjodohkan)
+        function parsePairs(str) {
+            const pairs = {};
+            const parts = String(str || "").split(/[;,|\n]+/);
+            parts.forEach(p => {
+                const m = p.trim().match(/^([a-e1-5])\s*[:=\-–>]\s*([a-eA-E1-5TSI]+)$/i);
+                if (m) {
+                    pairs[m[1].toLowerCase()] = m[2].toUpperCase();
+                }
+            });
+            return pairs;
+        }
+
+        function scorePairs(studentStr, keyStr, maxPts) {
+            const kPairs = parsePairs(keyStr);
+            const sPairs = parsePairs(studentStr);
+            const keys = Object.keys(kPairs);
+            if (keys.length === 0) return 0;
+
+            const perItem = maxPts / keys.length;
+            let earned = 0;
+            keys.forEach(k => {
+                if (sPairs[k] && sPairs[k] === kPairs[k]) {
+                    earned += perItem;
+                }
+            });
+            return earned;
+        }
+
+        // Helper penilaian teks / uraian / kata kunci
         const STOPWORDS = new Set([
             "yang", "dan", "di", "ke", "dari", "pada", "untuk", "adalah", "ialah",
             "yaitu", "dengan", "atau", "itu", "ini", "oleh", "karena", "sebagai",
             "dalam", "agar", "supaya", "dapat", "bisa", "akan", "telah", "sudah",
-            "tidak", "bukan", "jadi", "maka", "secara", "sangat", "lebih", "paling",
-            "suatu", "satu", "sebuah", "para", "mereka", "kita", "kami", "ia", "dia"
+            "tidak", "bukan", "jadi", "maka", "secara", "sangat", "lebih", "paling"
         ]);
 
-        function extractKeywords(text) {
-            const words = normalizeText(text).split(" ").filter(w => w.length >= 3 && !STOPWORDS.has(w));
-            return [...new Set(words)];
-        }
+        function scoreTextRubric(studentStr, keyStr, maxPts) {
+            const sClean = String(studentStr || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+            const kClean = String(keyStr || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+            if (!sClean || !kClean) return 0;
 
-        // Menghitung bobot skor per butir soal (0.0 sampai 1.0)
-        function scoreSingleItem(itemType, studentItem, keyItem) {
-            if (!studentItem || !studentItem.value) return 0;
+            const kWords = [...new Set(kClean.split(" ").filter(w => w.length >= 3 && !STOPWORDS.has(w)))];
+            if (kWords.length === 0) return sClean.includes(kClean) ? maxPts : 0;
 
-            if (itemType === "pg") {
-                const sLetter = studentItem.value.trim().toUpperCase().match(/^[A-E]/)?.[0] || "";
-                const kLetter = keyItem.value.trim().toUpperCase().match(/^[A-E]/)?.[0] || "";
-                return sLetter && kLetter && sLetter === kLetter ? 1 : 0;
-            }
-
-            // Isian / Esai Panjang: kombinasi pencocokan frasa & kata kunci esensial
-            const normStudent = normalizeText(studentItem.value);
-            const normKey = normalizeText(keyItem.value);
-
-            if (!normStudent || !normKey) return 0;
-            if (normStudent === normKey || normStudent.includes(normKey)) return 1;
-
-            const keyWords = extractKeywords(keyItem.value);
-            const studentWords = new Set(extractKeywords(studentItem.value));
-
-            if (keyWords.length === 0) {
-                return normKey.includes(normStudent) ? 0.75 : 0;
-            }
-
+            const sWords = new Set(sClean.split(" "));
             let matched = 0;
-            keyWords.forEach(kw => {
-                if (studentWords.has(kw) || normStudent.includes(kw)) {
-                    matched++;
-                }
+            kWords.forEach(w => {
+                if (sWords.has(w) || sClean.includes(w)) matched++;
             });
 
-            const ratio = matched / keyWords.length;
-            if (ratio >= 0.75) return 1;
-            if (ratio >= 0.4) return 0.75;
-            if (ratio >= 0.2) return 0.5;
+            const ratio = matched / kWords.length;
+            if (ratio >= 0.7) return maxPts;
+            if (ratio >= 0.45) return maxPts * 0.75;
+            if (ratio >= 0.2) return maxPts * 0.5;
             return 0;
         }
 
-        // Mencocokkan jawaban siswa dengan kunci jawaban
+        // Bobot spesifik Pengayaan Kelas 9 (skor maks 100)
+        function getKelas9PengayaanMaxScore(num) {
+            const pgNums = new Set([1, 5, 9, 11, 12, 13, 14, 15, 21, 22, 23, 24, 25]);
+            const pgkNums = new Set([2, 7, 16, 17, 18, 19, 20, 26, 27, 28, 29, 30]);
+            if (pgNums.has(num)) return 2;
+            if (pgkNums.has(num)) return 3;
+            if (num === 3 || num === 4 || num === 6) return 4;
+            if (num === 8) return 10;
+            if (num === 10) return 16;
+            return 2;
+        }
+
+        function scoreKelas9PengayaanItem(num, sVal, kVal) {
+            const maxPts = getKelas9PengayaanMaxScore(num);
+            const pgNums = new Set([1, 5, 9, 11, 12, 13, 14, 15, 21, 22, 23, 24, 25]);
+            const pgkNums = new Set([2, 7, 16, 17, 18, 19, 20, 26, 27, 28, 29, 30]);
+
+            if (pgNums.has(num)) {
+                const sLet = (String(sVal || "").toUpperCase().match(/[A-E]/) || [])[0] || "";
+                const kLet = (String(kVal || "").toUpperCase().match(/[A-E]/) || [])[0] || "";
+                return { earned: sLet && sLet === kLet ? maxPts : 0, max: maxPts };
+            }
+            if (pgkNums.has(num)) {
+                return { earned: scorePGK(sVal, kVal, maxPts), max: maxPts };
+            }
+            if (num === 3 || num === 4) {
+                return { earned: scorePairs(sVal, kVal, maxPts), max: maxPts };
+            }
+            return { earned: scoreTextRubric(sVal, kVal, maxPts), max: maxPts };
+        }
+
+        // Bobot spesifik Perbaikan Kelas 9 (33 butir -> dinormalisasi ke skala 100)
+        function getKelas9PerbaikanRawMax(num) {
+            const pgNums = new Set([3, 4, 7, 11, 14, 16, 19, 21, 24, 28, 29]);
+            const pgkNums = new Set([1, 6, 10, 13, 17, 23, 26]);
+            const pairNums = new Set([2, 5, 8, 9, 12, 15, 18, 20, 22, 25, 27, 30]);
+            if (pgNums.has(num)) return 2;
+            if (pgkNums.has(num)) return 3;
+            if (pairNums.has(num)) return 3;
+            if (num === 31) return 8;
+            if (num === 32) return 7;
+            if (num === 33) return 6;
+            return 2;
+        }
+
+        function scoreKelas9PerbaikanItem(num, sVal, kVal) {
+            const rawMax = getKelas9PerbaikanRawMax(num);
+            const pgNums = new Set([3, 4, 7, 11, 14, 16, 19, 21, 24, 28, 29]);
+            const pgkNums = new Set([1, 6, 10, 13, 17, 23, 26]);
+            const pairNums = new Set([2, 5, 8, 9, 12, 15, 18, 20, 22, 25, 27, 30]);
+
+            let rawEarned = 0;
+            if (pgNums.has(num)) {
+                const sLet = (String(sVal || "").toUpperCase().match(/[A-E]/) || [])[0] || "";
+                const kLet = (String(kVal || "").toUpperCase().match(/[A-E]/) || [])[0] || "";
+                rawEarned = sLet && sLet === kLet ? rawMax : 0;
+            } else if (pgkNums.has(num)) {
+                rawEarned = scorePGK(sVal, kVal, rawMax);
+            } else if (pairNums.has(num)) {
+                rawEarned = scorePairs(sVal, kVal, rawMax);
+            } else {
+                rawEarned = scoreTextRubric(sVal, kVal, rawMax);
+            }
+
+            // Skala 100 (total rawMax 33 soal = 100)
+            const scaledEarned = (rawEarned / 100) * 100;
+            const scaledMax = (rawMax / 100) * 100;
+            return { earned: scaledEarned, max: scaledMax, rawEarned, rawMax };
+        }
+
         function gradeAnswers() {
             const kelas = document.getElementById("eval-kelas").value;
             const jenis = document.getElementById("eval-jenis").value;
-            const studentName = document.getElementById("student-name").value.trim() || "Siswa Tanpa Nama";
             const keyId = `${kelas}_${jenis}`;
-            const rule = CATEGORY_RULES[keyId];
-            const keyData = keyDatabase[keyId];
+            const cfg = CATEGORY_CONFIG[keyId];
+            const studentName = document.getElementById("student-name").value.trim() || "Siswa Tanpa Nama";
+            const masterMap = parseNumberedLines(keyDatabase[keyId]?.raw || "");
+            const studentMap = parseNumberedLines(document.getElementById("ocr-raw-text").value);
 
-            if (!keyData || !keyData.raw.trim()) {
-                alert(`Kunci jawaban untuk Kelas ${kelas} - ${jenis} belum diatur! Silakan isi di tab "Kelola Kunci".`);
+            if (Object.keys(masterMap).length === 0) {
+                alert(`Kunci/rubrik untuk ${cfg.title} kosong! Silakan isi atau muat bawaan di tab Kelola Kunci.`);
                 return;
             }
 
-            const masterKey = parseAnswers(keyData.raw, rule.mode);
-            const totalQuestions = Object.keys(masterKey).length;
+            let rowsHtml = "";
+            let totalEarned = 0;
+            let fullCount = 0;
+            let itemCount = 0;
 
-            if (totalQuestions === 0) {
-                alert("Format kunci jawaban tidak valid. Gunakan format nomor per baris, misalnya: 1. Jawaban");
-                return;
+            if (keyId === "9_Pengayaan") {
+                const nums = Object.keys(masterMap).map(Number).sort((a, b) => a - b);
+                itemCount = nums.length;
+                nums.forEach(num => {
+                    const kVal = masterMap[num];
+                    const sVal = studentMap[num] || "-";
+                    const { earned, max } = scoreKelas9PengayaanItem(num, sVal, kVal);
+                    totalEarned += earned;
+                    if (earned >= max - 0.001) fullCount++;
+
+                    const status = earned >= max - 0.001
+                        ? '<span class="text-emerald-700 font-bold text-xs">✔ Tepat</span>'
+                        : earned > 0
+                            ? '<span class="text-amber-700 font-bold text-xs">◐ Sebagian</span>'
+                            : '<span class="text-rose-600 font-bold text-xs">✘ Keliru/Kosong</span>';
+
+                    rowsHtml += `
+                        <tr>
+                            <td class="py-2 px-3 font-bold">${num}</td>
+                            <td class="py-2 px-3 text-xs">${sVal}</td>
+                            <td class="py-2 px-3 text-xs text-slate-700">${kVal}</td>
+                            <td class="py-2 px-3 font-mono font-bold text-xs">${Number(earned.toFixed(2))} / ${max}</td>
+                            <td class="py-2 px-3">${status}</td>
+                        </tr>
+                    `;
+                });
+            } else if (keyId === "9_Perbaikan") {
+                const nums = Object.keys(masterMap).map(Number).sort((a, b) => a - b);
+                itemCount = nums.length;
+                let sumRawEarned = 0;
+                let sumRawMax = 0;
+
+                nums.forEach(num => {
+                    const kVal = masterMap[num];
+                    const sVal = studentMap[num] || "-";
+                    const res = scoreKelas9PerbaikanItem(num, sVal, kVal);
+                    sumRawEarned += res.rawEarned;
+                    sumRawMax += res.rawMax;
+                    if (res.rawEarned >= res.rawMax - 0.001) fullCount++;
+
+                    const status = res.rawEarned >= res.rawMax - 0.001
+                        ? '<span class="text-emerald-700 font-bold text-xs">✔ Tepat</span>'
+                        : res.rawEarned > 0
+                            ? '<span class="text-amber-700 font-bold text-xs">◐ Sebagian</span>'
+                            : '<span class="text-rose-600 font-bold text-xs">✘ Keliru/Kosong</span>';
+
+                    rowsHtml += `
+                        <tr>
+                            <td class="py-2 px-3 font-bold">${num}</td>
+                            <td class="py-2 px-3 text-xs">${sVal}</td>
+                            <td class="py-2 px-3 text-xs text-slate-700">${kVal}</td>
+                            <td class="py-2 px-3 font-mono font-bold text-xs">${Number(res.rawEarned.toFixed(2))} / ${res.rawMax}</td>
+                            <td class="py-2 px-3">${status}</td>
+                        </tr>
+                    `;
+                });
+                totalEarned = sumRawMax > 0 ? (sumRawEarned / sumRawMax) * 100 : 0;
+            } else {
+                // Kelas 7 (Perbaikan & Pengayaan): penilaian berbasis rubrik/kata kunci pada skala 100
+                const nums = Object.keys(masterMap).map(Number).sort((a, b) => a - b);
+                itemCount = nums.length;
+                const weightEach = itemCount > 0 ? 100 / itemCount : 0;
+
+                nums.forEach(num => {
+                    const kVal = masterMap[num];
+                    const sVal = studentMap[num] || document.getElementById("ocr-raw-text").value;
+                    const earned = scoreTextRubric(sVal, kVal, weightEach);
+                    totalEarned += earned;
+                    if (earned >= weightEach - 0.001) fullCount++;
+
+                    const status = earned >= weightEach - 0.001
+                        ? '<span class="text-emerald-700 font-bold text-xs">✔ Memenuhi</span>'
+                        : earned > 0
+                            ? '<span class="text-amber-700 font-bold text-xs">◐ Sebagian</span>'
+                            : '<span class="text-rose-600 font-bold text-xs">✘ Kurang/Kosong</span>';
+
+                    rowsHtml += `
+                        <tr>
+                            <td class="py-2 px-3 font-bold">${num}</td>
+                            <td class="py-2 px-3 text-xs">${sVal || "-"}</td>
+                            <td class="py-2 px-3 text-xs text-slate-700">${kVal}</td>
+                            <td class="py-2 px-3 font-mono font-bold text-xs">${Number(earned.toFixed(1))} / ${Number(weightEach.toFixed(1))}</td>
+                            <td class="py-2 px-3">${status}</td>
+                        </tr>
+                    `;
+                });
             }
 
-            const studentRawText = document.getElementById("ocr-raw-text").value;
-            const studentAnswers = parseAnswers(studentRawText, rule.mode);
+            const finalScore = Math.min(100, Math.round(totalEarned));
+            const kkmEl = document.getElementById("res-kkm-status");
+            if (cfg.kkm) {
+                kkmEl.innerText = finalScore >= cfg.kkm
+                    ? `TUNTAS (KKM ${cfg.kkm})`
+                    : `BELUM TUNTAS (KKM ${cfg.kkm})`;
+                kkmEl.className = finalScore >= cfg.kkm
+                    ? "text-xs font-bold mt-1 text-emerald-700"
+                    : "text-xs font-bold mt-1 text-rose-600";
+            } else {
+                kkmEl.innerText = "";
+            }
 
-            let totalPoints = 0;
-            let fullCorrectCount = 0;
-            let detailsHtml = "";
-
-            Object.keys(masterKey).sort((a, b) => a - b).forEach(num => {
-                const kItem = masterKey[num];
-                const sItem = studentAnswers[num];
-                const itemType = resolveItemType(rule.mode, kItem.value);
-                const itemScore = scoreSingleItem(itemType, sItem, kItem);
-
-                totalPoints += itemScore;
-                if (itemScore === 1) fullCorrectCount++;
-
-                const sDisplay = sItem ? sItem.value : "-";
-                const kDisplay = kItem.value;
-                const pointLabel = `${Math.round(itemScore * 100)}%`;
-
-                let statusBadge = '<span class="text-rose-600 font-bold text-xs">✘ Salah / Kosong</span>';
-                let rowClass = "bg-rose-50/40";
-
-                if (itemScore === 1) {
-                    statusBadge = '<span class="text-emerald-700 font-bold text-xs">✔ Benar / Tuntas</span>';
-                    rowClass = "bg-emerald-50/40";
-                } else if (itemScore > 0) {
-                    statusBadge = '<span class="text-amber-700 font-bold text-xs">◐ Sebagian</span>';
-                    rowClass = "bg-amber-50/40";
-                }
-
-                detailsHtml += `
-                    <tr class="${rowClass}">
-                        <td class="py-2 px-3 font-bold">${num} <span class="text-[10px] uppercase text-slate-400">[${itemType === 'pg' ? 'PG' : 'Esai'}]</span></td>
-                        <td class="py-2 px-3 text-xs sm:text-sm">${sDisplay}</td>
-                        <td class="py-2 px-3 text-xs sm:text-sm font-semibold text-slate-700">${kDisplay}</td>
-                        <td class="py-2 px-3 font-mono font-bold text-xs">${pointLabel}</td>
-                        <td class="py-2 px-3">${statusBadge}</td>
-                    </tr>
-                `;
-            });
-
-            const wrongOrPartialCount = totalQuestions - fullCorrectCount;
-            const finalScore = Math.round((totalPoints / totalQuestions) * 100);
-
-            document.getElementById("res-badge").innerText = `Kelas ${kelas} - ${jenis}`;
+            document.getElementById("res-badge").innerText = cfg.title;
             document.getElementById("res-student").innerText = studentName;
-            document.getElementById("res-scoring-info").innerText = `Metode Penskoran: ${rule.label}`;
+            document.getElementById("res-scoring-info").innerText = "Penskoran otomatis berdasarkan kunci & rubrik aktif.";
             document.getElementById("res-score").innerText = finalScore;
-            document.getElementById("res-total").innerText = totalQuestions;
-            document.getElementById("res-correct").innerText = fullCorrectCount;
-            document.getElementById("res-wrong").innerText = wrongOrPartialCount;
-            document.getElementById("res-details-body").innerHTML = detailsHtml;
-
+            document.getElementById("res-total").innerText = itemCount;
+            document.getElementById("res-correct").innerText = fullCount;
+            document.getElementById("res-wrong").innerText = Math.max(0, itemCount - fullCount);
+            document.getElementById("res-details-body").innerHTML = rowsHtml;
             document.getElementById("result-card").classList.remove("hidden");
         }
     </script>
