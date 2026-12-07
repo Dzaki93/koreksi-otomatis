@@ -27,7 +27,7 @@
         <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
             <div>
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Sistem Koreksi Digital Bahasa Indonesia</h1>
-                <p class="text-blue-100 text-xs sm:text-sm">Pemindai Jawaban Otomatis — Perbaikan & Pengayaan (Kelas 7 & 9)</p>
+                <p class="text-blue-100 text-xs sm:text-sm">Pemindai Jawaban & Kunci Otomatis — Perbaikan & Pengayaan (Kelas 7 & 9)</p>
             </div>
             <div class="flex bg-blue-800 p-1 rounded-lg">
                 <button onclick="switchTab('koreksi')" id="tab-koreksi" class="px-4 py-1.5 rounded-md text-sm font-semibold bg-white text-blue-800 shadow transition">
@@ -75,17 +75,27 @@
                 <!-- Status Kunci -->
                 <div id="key-status-box" class="mt-4 p-3 rounded-lg bg-slate-100 text-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <span id="key-status-text" class="text-slate-600">Memeriksa kunci jawaban...</span>
-                    <button onclick="switchTab('kunci')" class="text-blue-600 font-semibold hover:underline text-xs shrink-0">Atur / Hapus Kunci &rarr;</button>
+                    <button onclick="switchTab('kunci')" class="text-blue-600 font-semibold hover:underline text-xs shrink-0">Atur / Unggah Kunci &rarr;</button>
                 </div>
             </div>
 
-            <!-- Area Foto / Upload Jawaban (Bisa Lebih dari 1 Foto) -->
+            <!-- Area Foto / Upload Jawaban -->
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                     <h2 class="text-lg font-bold text-slate-800">2. Foto atau Unggah Lembar Jawaban Siswa (Bisa Lebih dari 1 Foto)</h2>
-                    <button onclick="clearScannedPhotos()" id="btn-clear-photos" class="hidden text-xs font-bold text-rose-600 hover:text-rose-800 underline self-start sm:self-auto">
-                        Hapus Semua Foto
-                    </button>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="text-xs text-slate-600 flex items-center gap-1">
+                            Filter OCR:
+                            <select id="ocr-filter-mode" onchange="rescanAllPhotos()" class="border border-slate-300 rounded px-2 py-1 text-xs bg-slate-50">
+                                <option value="balanced">Seimbang (Disarankan)</option>
+                                <option value="high">Kontras Tinggi</option>
+                                <option value="bw">Hitam-Putih (Threshold)</option>
+                            </select>
+                        </label>
+                        <button onclick="clearScannedPhotos()" id="btn-clear-photos" class="hidden text-xs font-bold text-rose-600 hover:text-rose-800 underline">
+                            Hapus Semua Foto
+                        </button>
+                    </div>
                 </div>
                 <p id="eval-format-hint" class="text-xs text-slate-600 bg-blue-50/70 border border-blue-200 p-3 rounded-xl mb-4"></p>
 
@@ -94,13 +104,13 @@
                     <label for="image-input" class="cursor-pointer flex flex-col items-center justify-center gap-2">
                         <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl">📸</div>
                         <span class="font-semibold text-blue-700">Pilih Satu atau Beberapa Foto Jawaban Siswa</span>
-                        <span class="text-xs text-slate-500">Mendukung lembar jawaban 2 kolom, centang/silang, daftar vertikal, maupun karangan</span>
+                        <span class="text-xs text-slate-500">Bisa putar foto jika miring, bersihkan/edit hasil bacaan, lalu hitung nilai</span>
                     </label>
                 </div>
 
                 <!-- Preview Galeri Foto & Loading -->
                 <div id="preview-container" class="hidden mt-5 space-y-4">
-                    <div id="photo-gallery" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                    <div id="photo-gallery" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
 
                     <div id="ocr-loading" class="hidden flex items-center gap-3 p-4 bg-blue-50 rounded-xl border border-blue-200">
                         <div class="loader"></div>
@@ -113,9 +123,14 @@
                     <div id="ocr-result-box" class="hidden space-y-2">
                         <div class="flex flex-wrap justify-between items-center gap-2">
                             <label class="block text-xs font-bold text-slate-600 uppercase">Hasil Gabungan Pembacaan Foto (Dapat diedit manual):</label>
-                            <span id="detected-count-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"></span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="recleanCurrentText()" class="text-xs font-semibold px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">
+                                    ✨ Rapikan Teks OCR
+                                </button>
+                                <span id="detected-count-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"></span>
+                            </div>
                         </div>
-                        <textarea id="ocr-raw-text" rows="9" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                        <textarea id="ocr-raw-text" rows="10" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
                         <div class="flex flex-wrap gap-2">
                             <button onclick="gradeAnswers()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg shadow transition text-sm">
                                 ⚡ Hitung Nilai Sekarang
@@ -180,8 +195,8 @@
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-800">Upload / Atur / Hapus Kunci & Rubrik</h2>
-                        <p class="text-xs text-slate-500">Disesuaikan dengan pedoman penskoran Kelas 7 (Perbaikan & Pengayaan) dan Kelas 9 (Perbaikan & Pengayaan).</p>
+                        <h2 class="text-lg font-bold text-slate-800">Upload / Atur / Hapus Kunci & Pedoman Penskoran</h2>
+                        <p class="text-xs text-slate-500">Mendukung unggah file .docx (termasuk tabel), .xlsx/.csv, dan file teks/rubrik.</p>
                     </div>
                     <span id="setup-rule-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800 self-start"></span>
                 </div>
@@ -207,9 +222,11 @@
 
                 <!-- Upload Semua Jenis File -->
                 <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                    <span class="text-xs text-slate-600">Unggah file kunci jawaban / rubrik (boleh semua jenis file: <code>.txt</code>, <code>.csv</code>, <code>.docx</code>, <code>.xlsx</code>, dll.):</span>
+                    <span class="text-xs text-slate-600">Unggah file kunci / pedoman penskoran (<code>.docx</code>, <code>.xlsx</code>, <code>.csv</code>, <code>.txt</code>, dll.):</span>
                     <input type="file" id="key-file-upload" accept="*/*" onchange="importKeyFile(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200">
                 </div>
+
+                <div id="uploaded-rule-info" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"></div>
 
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Daftar Kunci Jawaban / Acuan Penskoran</label>
@@ -265,13 +282,12 @@
                     <p class="font-bold">Pedoman Pengayaan Kelas 9 (Skor Maksimal 100):</p>
                     <ul class="list-disc ml-5 space-y-0.5">
                         <li><b>PG (No. 1, 5, 9, 11–15, 21–25):</b> 13 butir × 2 = 26 poin.</li>
-                        <li><b>PG Kompleks (No. 2, 7, 16–20, 26–30):</b> 12 butir, maks 3 poin/butir (0 salah = 3, 1 salah = 2, 2 salah = 1, ≥3 salah = 0) → 36 poin.</li>
-                        <li><b>Benar/Salah (No. 3):</b> 4 pernyataan (a, b, c, d) × 1 = 4 poin.</li>
-                        <li><b>Menjodohkan (No. 4):</b> 4 pasangan (1, 2, 3, 4) × 1 = 4 poin.</li>
+                        <li><b>PG Kompleks (No. 2, 7, 16–20, 26–30):</b> 12 butir, maks 3 poin/butir → 36 poin.</li>
+                        <li><b>Benar/Salah (No. 3):</b> 4 pernyataan × 1 = 4 poin; <b>Menjodohkan (No. 4):</b> 4 pasangan × 1 = 4 poin.</li>
                         <li><b>Isian (No. 6):</b> maks 4 poin; <b>Uraian (No. 8):</b> maks 10 poin; <b>Produksi Teks (No. 10):</b> maks 16 poin.</li>
                     </ul>
                 `,
-                hint: `Mendukung format jawaban seperti di foto: <code>1. B</code>, kotak centang/silang pada PGK, daftar vertikal <code>B/S/B/S</code> atau <code>C (Point 1)</code>, uraian 6/8/10, serta dua kolom (11–15 & 21–25, 16–20 & 26–30).`,
+                hint: `Mendukung jawaban bernomor, 2 kolom, centang/silang, serta uraian. Jika hasil OCR meleset, Anda bisa merapikannya lalu klik <b>Hitung Nilai Sekarang</b>.`,
                 defaultRaw: [
                     "1. B",
                     "2. 1, 3",
@@ -297,12 +313,11 @@
                     <ul class="list-disc ml-5 space-y-0.5">
                         <li><b>PG (No. 3, 4, 7, 11, 14, 16, 19, 21, 24, 28, 29):</b> 11 butir × 2 = 22 poin.</li>
                         <li><b>PG Kompleks (No. 1, 6, 10, 13, 17, 23, 26):</b> 7 butir, maks 3 poin/butir → 21 poin.</li>
-                        <li><b>Iya – Tidak (No. 5, 9, 12, 20, 22, 30):</b> 6 butir × 3 poin → 18 poin.</li>
-                        <li><b>Setuju – Tidak Setuju (No. 2, 8, 15, 18, 25, 27):</b> 6 butir × 3 poin → 18 poin.</li>
-                        <li><b>Uraian / Esai (No. 31, 32, 33):</b> 3 butir (No. 31 maks 8, No. 32 maks 7, No. 33 maks 6 → total 21 poin; dinormalisasi ke 100).</li>
+                        <li><b>Iya – Tidak & Setuju – Tidak Setuju:</b> 12 butir × 3 poin → 36 poin.</li>
+                        <li><b>Uraian / Esai (No. 31, 32, 33):</b> 3 butir (maks 8, 7, 6 → total 21 poin; dinormalisasi ke 100).</li>
                     </ul>
                 `,
-                hint: `Mendukung format jawaban seperti di foto: kotak centang/silang pada PGK, <code>a. T / b. I / c. T</code> atau <code>a. S / b. TS / c. S</code>, dua kolom (10–19 & 20–29), dan uraian 31–33.`,
+                hint: `Mendukung jawaban bernomor 1–33, 2 kolom, centang/silang, <code>a. T / b. I / c. T</code>, <code>a. S / b. TS / c. S</code>, dan uraian 31–33.`,
                 defaultRaw: [
                     "1. 1, 3",
                     "2. a=S, b=TS, c=S",
@@ -338,10 +353,10 @@
                 guide: `
                     <p class="font-bold">Pedoman Pengayaan Kelas 7 (Skor Maksimal 100, KKM 88):</p>
                     <ul class="list-disc ml-5 space-y-0.5">
-                        <li>Mendukung karangan cerita fantasi multi-paragraf (termasuk judul, tokoh, latar pancaindra, amanat, dan jenis cerita fantasi) maupun teks prosedur budaya daerah.</li>
+                        <li>Menilai karangan siswa (cerita fantasi/prosedur budaya daerah) berdasarkan aspek rubrik/kunci yang tersimpan.</li>
                     </ul>
                 `,
-                hint: `Mendukung foto 1 atau beberapa halaman karangan siswa Kelas 7 (cerita fantasi/prosedur budaya daerah, termasuk bagian amanat dan jenis cerita fantasi).`,
+                hint: `Mendukung foto 1 atau beberapa halaman karangan siswa Kelas 7 (termasuk bagian amanat dan jenis cerita fantasi).`,
                 defaultRaw: [
                     "1. Jenis cerita fantasi disebut dan dijelaskan alasannya sesuai ciri jenis serta cerita",
                     "2. Struktur cerita memuat orientasi, komplikasi, resolusi, dan minimal empat paragraf",
@@ -362,7 +377,7 @@
                         <li>Menilai jawaban bernomor <code>1</code> s.d. <code>5</code> (objek bacaan A, pancaindra/perasaan, tokoh/watak/peristiwa bacaan B, struktur/amanat, dan tujuan/langkah bacaan C).</li>
                     </ul>
                 `,
-                hint: `Mendukung jawaban bernomor <code>1</code> s.d. <code>5</code> seperti pada contoh lembar jawaban perbaikan Kelas 7.`,
+                hint: `Mendukung jawaban bernomor <code>1</code> s.d. <code>5</code> pada Perbaikan Kelas 7. Jika OCR tulisan tangan meleset, edit teksnya lalu klik <b>Hitung Nilai Sekarang</b>.`,
                 defaultRaw: [
                     "1. Objek kebun nenek di belakang rumah, ciri bagian kebun, pancaindra, dan kalimat lengkap",
                     "2. Pancaindra dilihat, didengar, dicium, dirasakan, dan perasaan penulis di kebun",
@@ -374,21 +389,21 @@
         };
 
         let keyDatabase = {};
-        let scannedPhotos = [];
+        let scannedPhotos = []; // { rawSrc, rotation, processedSrc, text }
 
         function getEmptyDatabase() {
             return {
-                "9_Pengayaan": { raw: "" },
-                "9_Perbaikan": { raw: "" },
-                "7_Pengayaan": { raw: "" },
-                "7_Perbaikan": { raw: "" }
+                "9_Pengayaan": { raw: "", meta: null },
+                "9_Perbaikan": { raw: "", meta: null },
+                "7_Pengayaan": { raw: "", meta: null },
+                "7_Perbaikan": { raw: "", meta: null }
             };
         }
 
         function getDefaultDatabase() {
             const db = {};
             Object.keys(CATEGORY_CONFIG).forEach(k => {
-                db[k] = { raw: CATEGORY_CONFIG[k].defaultRaw };
+                db[k] = { raw: CATEGORY_CONFIG[k].defaultRaw, meta: null };
             });
             return db;
         }
@@ -397,7 +412,7 @@
             const base = getDefaultDatabase();
             Object.keys(base).forEach(k => {
                 if (db && db[k] && typeof db[k].raw === "string") {
-                    base[k] = { raw: db[k].raw };
+                    base[k] = { raw: db[k].raw, meta: db[k].meta || null };
                 }
             });
             return base;
@@ -410,7 +425,7 @@
                     const encoded = hash.replace("#data=", "");
                     const decodedJson = decodeURIComponent(escape(atob(encoded)));
                     keyDatabase = normalizeDatabase(JSON.parse(decodedJson));
-                    localStorage.setItem("kunci_koreksi_v6", JSON.stringify(keyDatabase));
+                    localStorage.setItem("kunci_koreksi_v7", JSON.stringify(keyDatabase));
                     document.getElementById("shared-banner").classList.remove("hidden");
                 } catch (e) {
                     loadFromLocalStorage();
@@ -425,17 +440,17 @@
         };
 
         function loadFromLocalStorage() {
-            const saved = localStorage.getItem("kunci_koreksi_v6");
+            const saved = localStorage.getItem("kunci_koreksi_v7");
             if (saved) {
                 keyDatabase = normalizeDatabase(JSON.parse(saved));
             } else {
                 keyDatabase = getDefaultDatabase();
-                localStorage.setItem("kunci_koreksi_v6", JSON.stringify(keyDatabase));
+                localStorage.setItem("kunci_koreksi_v7", JSON.stringify(keyDatabase));
             }
         }
 
         function persistDatabase() {
-            localStorage.setItem("kunci_koreksi_v6", JSON.stringify(keyDatabase));
+            localStorage.setItem("kunci_koreksi_v7", JSON.stringify(keyDatabase));
         }
 
         function switchTab(tab) {
@@ -468,7 +483,7 @@
             lines.forEach(line => {
                 const clean = line.trim();
                 if (!clean) return;
-                const m = clean.match(/^(?:no\.?|nomor)?\s*(\d{1,3})[\.\)\:\-\]\s]+(.+)$/i);
+                const m = clean.match(/^(?:soal|no\.?|nomor)?\s*(\d{1,3})[\.\)\:\-\]\s]+(.+)$/i);
                 if (m) {
                     const num = parseInt(m[1], 10);
                     map[num] = m[2].trim();
@@ -480,7 +495,37 @@
             return map;
         }
 
-        // Memecah baris yang memuat dua nomor jawaban berdampingan (misal: "11. B     21. B" atau "16. 1,2,4   26. 1,2 dan 3")
+        // Pembersih kesalahan karakter OCR umum pada teks Bahasa Indonesia
+        function normalizeOcrIndonesian(rawText) {
+            let text = (rawText || "").replace(/\r/g, "");
+            if (!text.trim()) return "";
+
+            // Bersihkan artefak garis vertikal `|` berlebih yang sering muncul dari tepi tabel/kotak
+            text = text.replace(/\s*\|\s*/g, " ");
+
+            // Perbaiki substitusi angka/huruf umum di tengah kata
+            text = text.replace(/([a-zA-Z])2([a-zA-Z])/g, "$1z$2");
+            text = text.replace(/([a-zA-Z])5([a-zA-Z])/g, "$1s$2");
+            text = text.replace(/([a-zA-Z])0([a-zA-Z])/g, "$1o$2");
+            text = text.replace(/([a-zA-Z])1([a-zA-Z])/g, "$1l$2");
+
+            // Rapikan beberapa kata umum yang terpotong spasi oleh OCR
+            const commonFixes = [
+                [/\bpenu[zs]is\b/gi, "penulis"],
+                [/\bdalah\b/gi, "adalah"],
+                [/\bkecik\b/gi, "kecil"],
+                [/\bmekah\b/gi, "merah"],
+                [/\bmwan?ya\b/gi, "warnanya"],
+                [/\bmemili\s*kh?\b/gi, "memiliki"],
+                [/\bdideskrip\s*[a-z]*\b/gi, "dideskripsikan"]
+            ];
+            commonFixes.forEach(([re, rep]) => {
+                text = text.replace(re, rep);
+            });
+
+            return text.trim();
+        }
+
         function splitTwoColumnLine(line) {
             const matches = [...line.matchAll(/(?:^|\s{2,}|\t+)(?:no\.?|nomor)?\s*\(?(\d{1,3})\)?\s*[\.\)\:\-\]\s]+/gi)];
             if (matches.length >= 2) {
@@ -493,9 +538,9 @@
             return [line];
         }
 
-        // Parser khusus pola jawaban siswa pada foto (2 kolom, vertikal a/b/c/d, centang/silang, dll.)
         function parseStudentAnswers(rawText, expectedNums) {
-            const rawLines = (rawText || "").replace(/\r/g, "").split("\n");
+            const cleanedInput = normalizeOcrIndonesian(rawText);
+            const rawLines = cleanedInput.split("\n");
             const expandedLines = [];
             rawLines.forEach(l => {
                 const clean = l.trim();
@@ -505,7 +550,7 @@
 
             const map = {};
             let currentNum = null;
-            const verticalChecklist = {}; // menyimpan posisi centang/silang per nomor soal PGK
+            const verticalChecklist = {};
 
             expandedLines.forEach(line => {
                 let normLine = line
@@ -520,7 +565,9 @@
 
                 if (inlineMatch) {
                     const num = parseInt(inlineMatch[1], 10);
-                    if (num >= 1 && num <= 100) {
+                    // Jika nomor di luar rentang soal yang diharapkan (misal OCR salah baca kotak jadi "14" saat soal hanya 1..5)
+                    const validNum = (!expectedNums || expectedNums.length === 0 || expectedNums.includes(num) || num <= 35);
+                    if (validNum && num >= 1 && num <= 100) {
                         currentNum = num;
                         const val = inlineMatch[2].trim();
                         map[currentNum] = map[currentNum] ? `${map[currentNum]} ${val}` : val;
@@ -528,7 +575,6 @@
                     }
                 }
 
-                // Pola baris hanya nomor saja (misal "2.", "3.", "4.", "10.", "23.")
                 const loneNumMatch = normLine.match(/^(?:no\.?|nomor)?\s*\(?(\d{1,3})\)?\s*[\.\)\:\-\]]?$/i);
                 if (loneNumMatch) {
                     const num = parseInt(loneNumMatch[1], 10);
@@ -540,11 +586,10 @@
                 }
 
                 if (currentNum !== null) {
-                    // Deteksi urutan centang/silang vertikal untuk PGK (misal kotak 1..4)
                     const checkTokens = [...normLine.matchAll(/\[(CENTANG|SILANG)\]/g)];
                     if (checkTokens.length > 0) {
                         if (!verticalChecklist[currentNum]) verticalChecklist[currentNum] = [];
-                        checkTokens.forEach((tok, idx) => {
+                        checkTokens.forEach(tok => {
                             verticalChecklist[currentNum].push({
                                 idx: verticalChecklist[currentNum].length + 1,
                                 mark: tok[1]
@@ -561,7 +606,6 @@
                 }
             });
 
-            // Konversi daftar centang/silang vertikal menjadi nomor opsi terpilih (1, 2, 3, 4) bila belum ada angka eksplisit
             Object.keys(verticalChecklist).forEach(numKey => {
                 const num = parseInt(numKey, 10);
                 const marks = verticalChecklist[num];
@@ -572,25 +616,37 @@
                 }
             });
 
-            // Normalisasi jawaban vertikal a/b/c/d untuk soal Benar/Salah, Iya/Tidak, Setuju/Tidak Setuju, Menjodohkan
             Object.keys(map).forEach(numKey => {
                 const num = parseInt(numKey, 10);
                 const val = (map[num] || "").trim();
                 if (!val) return;
 
-                // Contoh: "B ; S ; B ; S" atau "T ; I ; T" atau "S ; TS ; S"
                 const parts = val.split(/\s*;\s*/).filter(Boolean);
                 const labels = ["a", "b", "c", "d", "e"];
                 if (parts.length >= 2 && parts.length <= 5 && parts.every(p => /^(B|S|I|T|TS|A|B|C|D|E)$/i.test(p.trim()))) {
                     map[num] = parts.map((p, i) => `${labels[i]}=${p.trim().toUpperCase()}`).join(", ");
                 } else {
-                    // Contoh: "C (Point 1) ; D (Point 2) ; A (Point 3) ; B (Point 4)"
                     const pointMatches = [...val.matchAll(/([A-E])\s*\(\s*point\s*(\d)\s*\)/gi)];
                     if (pointMatches.length >= 2) {
                         map[num] = pointMatches.map(m => `${m[2]}=${m[1].toUpperCase()}`).join(", ");
                     }
                 }
             });
+
+            // Jika nomor soal yang terdeteksi tidak cocok dengan daftar nomor kunci (misal OCR baca "14" padahal soal 1..5),
+            // petakan blok jawaban ke nomor kunci secara berurutan agar tetap ternilai
+            if (expectedNums && expectedNums.length > 0) {
+                const detectedNums = Object.keys(map).map(Number);
+                const overlap = detectedNums.filter(n => expectedNums.includes(n));
+                if (overlap.length === 0 && detectedNums.length > 0) {
+                    const orderedVals = detectedNums.sort((a, b) => a - b).map(n => map[n]).filter(Boolean);
+                    const fallbackMap = {};
+                    expectedNums.forEach((expNum, idx) => {
+                        if (orderedVals[idx]) fallbackMap[expNum] = orderedVals[idx];
+                    });
+                    if (Object.keys(fallbackMap).length > 0) return fallbackMap;
+                }
+            }
 
             if (Object.keys(map).length === 0 && expectedNums && expectedNums.length > 0) {
                 const nonEmptyLines = expandedLines.filter(Boolean);
@@ -619,14 +675,17 @@
             const jenis = document.getElementById("eval-jenis").value;
             const keyId = `${kelas}_${jenis}`;
             const cfg = CATEGORY_CONFIG[keyId];
-            const raw = keyDatabase[keyId]?.raw || "";
+            const entry = keyDatabase[keyId] || { raw: "", meta: null };
+            const raw = entry.raw || "";
             const count = getCategoryItemCount(keyId, raw);
 
             document.getElementById("eval-format-hint").innerHTML = cfg.hint;
 
+            const kkmLabel = entry.meta?.kkm ? ` &bull; KKM terdeteksi: <strong>${entry.meta.kkm}</strong>` : (cfg.kkm ? ` &bull; KKM: <strong>${cfg.kkm}</strong>` : "");
+
             if (raw.trim() !== "") {
                 document.getElementById("key-status-text").innerHTML =
-                    `✅ Kunci aktif: <strong>${cfg.title}</strong> &bull; ${count} butir/rubrik siap.`;
+                    `✅ Kunci aktif: <strong>${cfg.title}</strong> &bull; ${count} butir/rubrik siap${kkmLabel}.`;
             } else {
                 document.getElementById("key-status-text").innerHTML =
                     `⚠️ Kunci jawaban untuk <strong>${cfg.title}</strong> sedang kosong/dihapus.`;
@@ -638,24 +697,56 @@
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
             const cfg = CATEGORY_CONFIG[keyId];
+            const entry = keyDatabase[keyId] || { raw: "", meta: null };
 
             document.getElementById("setup-rule-badge").innerText = cfg.title;
             document.getElementById("setup-format-guide").innerHTML = cfg.guide;
-            document.getElementById("setup-kunci-text").value = keyDatabase[keyId]?.raw || "";
+            document.getElementById("setup-kunci-text").value = entry.raw || "";
+
+            const infoEl = document.getElementById("uploaded-rule-info");
+            if (entry.meta && (entry.meta.source || entry.meta.kkm || entry.meta.rulesSummary)) {
+                infoEl.classList.remove("hidden");
+                infoEl.innerHTML = `
+                    <strong>Aturan & Sumber Terbaca:</strong> ${entry.meta.source || "Input manual"}
+                    ${entry.meta.kkm ? ` &bull; <b>KKM:</b> ${entry.meta.kkm}` : ""}
+                    ${entry.meta.rulesSummary ? `<div class="mt-1 text-slate-700">${entry.meta.rulesSummary}</div>` : ""}
+                `;
+            } else {
+                infoEl.classList.add("hidden");
+                infoEl.innerHTML = "";
+            }
         }
 
-        function applyUploadedTextToCategory(keyId, textContent, sourceLabel) {
+        // Mengekstrak aturan penskoran / KKM / bobot jika ada di dalam file yang diunggah
+        function extractScoringMetaFromText(text, sourceName) {
+            const kkmMatch = String(text || "").match(/\bKKM\s*[:=]?\s*(\d{2,3})\b/i);
+            const kkm = kkmMatch ? parseInt(kkmMatch[1], 10) : null;
+
+            const ruleLines = String(text || "")
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(l => /\b(bobot|skor|poin|kkm|rubrik|pedoman|pg|esai|uraian)\b/i.test(l) && !/^\d{1,2}[\.\)]\s+[A-E1-5]$/i.test(l));
+
+            return {
+                source: sourceName,
+                kkm,
+                rulesSummary: ruleLines.slice(0, 4).join(" | ")
+            };
+        }
+
+        function applyUploadedTextToCategory(keyId, textContent, sourceLabel, metaOverride = null) {
             const cleaned = String(textContent || "").trim();
             if (!cleaned) {
                 alert(`File "${sourceLabel}" kosong atau tidak mengandung teks yang dapat dibaca.`);
                 return;
             }
-            keyDatabase[keyId] = { raw: cleaned };
+            const meta = metaOverride || extractScoringMetaFromText(cleaned, sourceLabel);
+            keyDatabase[keyId] = { raw: cleaned, meta };
             persistDatabase();
-            document.getElementById("setup-kunci-text").value = cleaned;
+            onSetupCategoryChange();
             renderSummaryCards();
             loadActiveKeyPreview();
-            alert(`Berhasil memuat & menyimpan kunci/rubrik ${CATEGORY_CONFIG[keyId].title} dari: ${sourceLabel}`);
+            alert(`Berhasil memuat & menyimpan kunci/aturan ${CATEGORY_CONFIG[keyId].title} dari: ${sourceLabel}`);
         }
 
         function importKeyFile(event) {
@@ -667,38 +758,63 @@
             const keyId = `${kelas}_${jenis}`;
             const fileName = file.name.toLowerCase();
 
+            // Baca .docx (mengambil paragraf & tabel)
             if (fileName.endsWith(".docx") && window.mammoth) {
                 const reader = new FileReader();
-                reader.onload = e => {
-                    mammoth.extractRawText({ arrayBuffer: e.target.result })
-                        .then(res => applyUploadedTextToCategory(keyId, res.value, file.name))
-                        .catch(err => alert("Gagal membaca .docx: " + err.message));
+                reader.onload = async e => {
+                    try {
+                        const rawRes = await mammoth.extractRawText({ arrayBuffer: e.target.result });
+                        const htmlRes = await mammoth.convertToHtml({ arrayBuffer: e.target.result });
+                        const tempDiv = document.createElement("div");
+                        tempDiv.innerHTML = htmlRes.value || "";
+
+                        const tableLines = [];
+                        tempDiv.querySelectorAll("tr").forEach((tr, idx) => {
+                            const cells = Array.from(tr.querySelectorAll("th, td"))
+                                .map(td => td.innerText.replace(/\s+/g, " ").trim())
+                                .filter(Boolean);
+                            if (cells.length >= 2 && /^\d+\.?$/.test(cells[0])) {
+                                tableLines.push(`${cells[0].replace(/\.$/, "")}. ${cells.slice(1).join(" - ")}`);
+                            } else if (cells.length >= 2) {
+                                tableLines.push(`${idx + 1}. ${cells.join(" - ")}`);
+                            }
+                        });
+
+                        const combinedText = [rawRes.value || "", ...tableLines].join("\n").trim();
+                        applyUploadedTextToCategory(keyId, combinedText, file.name);
+                    } catch (err) {
+                        alert("Gagal membaca .docx: " + err.message);
+                    }
                 };
                 reader.readAsArrayBuffer(file);
                 event.target.value = "";
                 return;
             }
 
+            // Baca .xlsx / .xls / .ods / .csv
             if ((fileName.endsWith(".xlsx") || fileName.endsWith(".xls") || fileName.endsWith(".ods") || fileName.endsWith(".csv")) && window.XLSX) {
                 const reader = new FileReader();
                 reader.onload = e => {
                     try {
                         const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
-                        const sheet = wb.Sheets[wb.SheetNames[0]];
-                        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-                        const lines = rows
-                            .filter(r => Array.isArray(r) && r.some(c => String(c || "").trim() !== ""))
-                            .map((r, idx) => {
-                                const cells = r.map(c => String(c || "").trim()).filter(Boolean);
-                                if (cells.length >= 2 && /^\d+\.?$/.test(cells[0])) {
-                                    return `${cells[0].replace(/\.$/, "")}. ${cells.slice(1).join(" ")}`;
-                                }
-                                if (cells.length === 1 && /^\d+[\.\)\:\-\s]/.test(cells[0])) {
-                                    return cells[0];
-                                }
-                                return `${idx + 1}. ${cells.join(" ")}`;
-                            });
-                        applyUploadedTextToCategory(keyId, lines.join("\n"), file.name);
+                        const allLines = [];
+                        wb.SheetNames.forEach(sheetName => {
+                            const sheet = wb.Sheets[sheetName];
+                            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                            rows
+                                .filter(r => Array.isArray(r) && r.some(c => String(c || "").trim() !== ""))
+                                .forEach((r, idx) => {
+                                    const cells = r.map(c => String(c || "").trim()).filter(Boolean);
+                                    if (cells.length >= 2 && /^\d+\.?$/.test(cells[0])) {
+                                        allLines.push(`${cells[0].replace(/\.$/, "")}. ${cells.slice(1).join(" - ")}`);
+                                    } else if (cells.length === 1 && /^\d+[\.\)\:\-\s]/.test(cells[0])) {
+                                        allLines.push(cells[0]);
+                                    } else {
+                                        allLines.push(`${idx + 1}. ${cells.join(" - ")}`);
+                                    }
+                                });
+                        });
+                        applyUploadedTextToCategory(keyId, allLines.join("\n"), file.name);
                     } catch (err) {
                         alert("Gagal membaca spreadsheet: " + err.message);
                     }
@@ -708,12 +824,13 @@
                 return;
             }
 
+            // Baca file teks / rubrik lainnya
             const reader = new FileReader();
             reader.onload = e => {
                 const content = e.target.result || "";
                 const nonPrintable = (content.match(/[\x00-\x08\x0E-\x1F]/g) || []).length;
                 if (content.length > 0 && nonPrintable / content.length > 0.1) {
-                    alert(`File "${file.name}" berupa format biner yang tidak dapat dibaca sebagai teks.`);
+                    alert(`File "${file.name}" berupa format biner yang tidak dapat dibaca langsung. Gunakan .docx, .xlsx, .csv, atau .txt.`);
                     return;
                 }
                 applyUploadedTextToCategory(keyId, content, file.name);
@@ -726,8 +843,11 @@
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-            keyDatabase[keyId] = { raw: document.getElementById("setup-kunci-text").value };
+            const raw = document.getElementById("setup-kunci-text").value;
+            const meta = extractScoringMetaFromText(raw, "Tersimpan manual");
+            keyDatabase[keyId] = { raw, meta: meta.kkm || meta.rulesSummary ? meta : (keyDatabase[keyId]?.meta || null) };
             persistDatabase();
+            onSetupCategoryChange();
             renderSummaryCards();
             loadActiveKeyPreview();
             alert(`Kunci & rubrik ${CATEGORY_CONFIG[keyId].title} berhasil disimpan!`);
@@ -737,9 +857,9 @@
             const kelas = document.getElementById("setup-kelas").value;
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
-            keyDatabase[keyId] = { raw: CATEGORY_CONFIG[keyId].defaultRaw };
-            document.getElementById("setup-kunci-text").value = keyDatabase[keyId].raw;
+            keyDatabase[keyId] = { raw: CATEGORY_CONFIG[keyId].defaultRaw, meta: null };
             persistDatabase();
+            onSetupCategoryChange();
             renderSummaryCards();
             loadActiveKeyPreview();
             alert(`Rubrik bawaan ${CATEGORY_CONFIG[keyId].title} dimuat kembali.`);
@@ -750,9 +870,9 @@
             const jenis = document.getElementById("setup-jenis").value;
             const keyId = `${kelas}_${jenis}`;
             if (!confirm(`Hapus kunci jawaban ${CATEGORY_CONFIG[keyId].title}?`)) return;
-            keyDatabase[keyId] = { raw: "" };
-            document.getElementById("setup-kunci-text").value = "";
+            keyDatabase[keyId] = { raw: "", meta: null };
             persistDatabase();
+            onSetupCategoryChange();
             renderSummaryCards();
             loadActiveKeyPreview();
             alert("Kunci kategori ini telah dihapus.");
@@ -761,8 +881,8 @@
         function clearAllAnswerKeys() {
             if (!confirm("Hapus SEMUA kunci jawaban pada semua kategori?")) return;
             keyDatabase = getEmptyDatabase();
-            document.getElementById("setup-kunci-text").value = "";
             persistDatabase();
+            onSetupCategoryChange();
             renderSummaryCards();
             loadActiveKeyPreview();
             alert("Semua kunci telah dihapus.");
@@ -803,39 +923,62 @@
             alert("Tautan berhasil disalin!");
         }
 
-        function preprocessImageForOCR(dataUrl) {
+        // Pra-pemrosesan gambar dengan rotasi & mode filter yang lebih ramah tulisan tangan
+        function preprocessImageForOCR(rawDataUrl, rotationDeg = 0, mode = "balanced") {
             return new Promise(resolve => {
                 const img = new Image();
                 img.onload = function() {
+                    const rad = ((rotationDeg % 360) + 360) % 360 * Math.PI / 180;
+                    const swap = Math.abs(rotationDeg % 180) === 90;
+                    const baseW = swap ? img.height : img.width;
+                    const baseH = swap ? img.width : img.height;
+
+                    const minWidth = 1500;
+                    const scale = baseW < minWidth ? minWidth / baseW : 1;
+                    const outW = Math.round(baseW * scale);
+                    const outH = Math.round(baseH * scale);
+
                     const canvas = document.createElement("canvas");
-                    const minWidth = 1600;
-                    const scale = img.width < minWidth ? minWidth / img.width : 1;
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-
+                    canvas.width = outW;
+                    canvas.height = outH;
                     const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const data = imageData.data;
+                    ctx.save();
+                    ctx.translate(outW / 2, outH / 2);
+                    ctx.rotate(rad);
+                    ctx.drawImage(
+                        img,
+                        -(img.width * scale) / 2,
+                        -(img.height * scale) / 2,
+                        img.width * scale,
+                        img.height * scale
+                    );
+                    ctx.restore();
 
-                    const contrast = 1.45;
-                    const intercept = 128 * (1 - contrast);
+                    if (mode !== "raw") {
+                        const imageData = ctx.getImageData(0, 0, outW, outH);
+                        const data = imageData.data;
+                        const contrast = mode === "high" ? 1.35 : 1.18;
+                        const intercept = 128 * (1 - contrast);
 
-                    for (let i = 0; i < data.length; i += 4) {
-                        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-                        let adj = gray * contrast + intercept;
-                        adj = adj < 0 ? 0 : adj > 255 ? 255 : adj;
-                        data[i] = adj;
-                        data[i + 1] = adj;
-                        data[i + 2] = adj;
+                        for (let i = 0; i < data.length; i += 4) {
+                            const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                            let adj = gray * contrast + intercept;
+                            adj = adj < 0 ? 0 : adj > 255 ? 255 : adj;
+                            if (mode === "bw") {
+                                adj = adj < 165 ? 0 : 255;
+                            }
+                            data[i] = adj;
+                            data[i + 1] = adj;
+                            data[i + 2] = adj;
+                        }
+                        ctx.putImageData(imageData, 0, 0);
                     }
 
-                    ctx.putImageData(imageData, 0, 0);
                     resolve(canvas.toDataURL("image/png"));
                 };
-                img.onerror = () => resolve(dataUrl);
-                img.src = dataUrl;
+                img.onerror = () => resolve(rawDataUrl);
+                img.src = rawDataUrl;
             });
         }
 
@@ -860,11 +1003,15 @@
 
             btnClear.classList.remove("hidden");
             gallery.innerHTML = scannedPhotos.map((photo, idx) => `
-                <div class="relative border border-slate-300 rounded-lg overflow-hidden bg-slate-100 shadow-sm">
-                    <img src="${photo.src}" alt="Foto ${idx + 1}" class="w-full h-32 object-cover">
-                    <div class="px-2 py-1 bg-white border-t border-slate-200 flex justify-between items-center text-[11px]">
+                <div class="border border-slate-300 rounded-lg overflow-hidden bg-slate-100 shadow-sm">
+                    <img src="${photo.processedSrc}" alt="Foto ${idx + 1}" class="w-full h-36 object-contain bg-white">
+                    <div class="px-2 py-1.5 bg-white border-t border-slate-200 flex justify-between items-center text-[11px] gap-1">
                         <span class="font-bold text-slate-700">Foto ${idx + 1}</span>
-                        <button onclick="removeScannedPhoto(${idx})" class="text-rose-600 font-bold hover:underline">Hapus</button>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="rotateScannedPhoto(${idx}, -90)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700" title="Putar Kiri">↺</button>
+                            <button onclick="rotateScannedPhoto(${idx}, 90)" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700" title="Putar Kanan">↻</button>
+                            <button onclick="removeScannedPhoto(${idx})" class="text-rose-600 font-bold hover:underline">Hapus</button>
+                        </div>
                     </div>
                 </div>
             `).join("");
@@ -872,10 +1019,56 @@
 
         function rebuildCombinedOcrText() {
             const combined = scannedPhotos
-                .map(p => (p.text || "").trim())
+                .map(p => normalizeOcrIndonesian(p.text || ""))
                 .filter(Boolean)
                 .join("\n");
             document.getElementById("ocr-raw-text").value = combined;
+        }
+
+        function recleanCurrentText() {
+            const current = document.getElementById("ocr-raw-text").value;
+            document.getElementById("ocr-raw-text").value = normalizeOcrIndonesian(current);
+            gradeAnswers();
+        }
+
+        async function scanSinglePhotoEntry(entry, label) {
+            const mode = document.getElementById("ocr-filter-mode").value;
+            entry.processedSrc = await preprocessImageForOCR(entry.rawSrc, entry.rotation, mode);
+            const { data: { text } } = await Tesseract.recognize(entry.processedSrc, "ind", {
+                logger: m => {
+                    if (m.status === "recognizing text") {
+                        const pct = Math.round(m.progress * 100);
+                        document.getElementById("ocr-progress").innerText = `${label} (${pct}%)...`;
+                    }
+                }
+            });
+            entry.text = normalizeOcrIndonesian(text || "");
+        }
+
+        async function rotateScannedPhoto(index, deltaDeg) {
+            const photo = scannedPhotos[index];
+            if (!photo) return;
+            photo.rotation = (photo.rotation + deltaDeg + 360) % 360;
+
+            document.getElementById("ocr-loading").classList.remove("hidden");
+            await scanSinglePhotoEntry(photo, `Memindai ulang Foto ${index + 1}`);
+            document.getElementById("ocr-loading").classList.add("hidden");
+
+            renderPhotoGallery();
+            rebuildCombinedOcrText();
+            gradeAnswers();
+        }
+
+        async function rescanAllPhotos() {
+            if (scannedPhotos.length === 0) return;
+            document.getElementById("ocr-loading").classList.remove("hidden");
+            for (let i = 0; i < scannedPhotos.length; i++) {
+                await scanSinglePhotoEntry(scannedPhotos[i], `Memindai ulang Foto ${i + 1} dari ${scannedPhotos.length}`);
+            }
+            document.getElementById("ocr-loading").classList.add("hidden");
+            renderPhotoGallery();
+            rebuildCombinedOcrText();
+            gradeAnswers();
         }
 
         function removeScannedPhoto(index) {
@@ -910,26 +1103,18 @@
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
                 document.getElementById("ocr-progress").innerText =
-                    `Mempertajam foto ${i + 1} dari ${files.length}...`;
+                    `Menyiapkan foto ${i + 1} dari ${files.length}...`;
 
                 try {
                     const rawDataUrl = await readFileAsDataUrl(file);
-                    const enhancedDataUrl = await preprocessImageForOCR(rawDataUrl);
-
-                    const { data: { text } } = await Tesseract.recognize(enhancedDataUrl, "ind", {
-                        logger: m => {
-                            if (m.status === "recognizing text") {
-                                const pct = Math.round(m.progress * 100);
-                                document.getElementById("ocr-progress").innerText =
-                                    `Memindai foto ${i + 1} dari ${files.length} (${pct}%)...`;
-                            }
-                        }
-                    });
-
-                    scannedPhotos.push({
-                        src: enhancedDataUrl,
-                        text: (text || "").trim()
-                    });
+                    const entry = {
+                        rawSrc: rawDataUrl,
+                        rotation: 0,
+                        processedSrc: rawDataUrl,
+                        text: ""
+                    };
+                    await scanSinglePhotoEntry(entry, `Memindai foto ${i + 1} dari ${files.length}`);
+                    scannedPhotos.push(entry);
                     renderPhotoGallery();
                 } catch (err) {
                     alert(`Gagal memindai foto ${i + 1} (${file.name}): ` + err.message);
@@ -991,24 +1176,70 @@
             "tidak", "bukan", "jadi", "maka", "secara", "sangat", "lebih", "paling"
         ]);
 
+        function charSimilarity(a, b) {
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            const m = a.length;
+            const n = b.length;
+            if (Math.abs(m - n) > 3) return 0;
+
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+            for (let i = 0; i <= m; i++) dp[i][0] = i;
+            for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+            for (let i = 1; i <= m; i++) {
+                for (let j = 1; j <= n; j++) {
+                    const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+                    dp[i][j] = Math.min(
+                        dp[i - 1][j] + 1,
+                        dp[i][j - 1] + 1,
+                        dp[i - 1][j - 1] + cost
+                    );
+                }
+            }
+            const dist = dp[m][n];
+            return 1 - dist / Math.max(m, n);
+        }
+
         function scoreTextRubric(studentStr, keyStr, maxPts) {
-            const sClean = String(studentStr || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-            const kClean = String(keyStr || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+            const sClean = normalizeOcrIndonesian(studentStr || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+            const kClean = String(keyStr || "")
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+
             if (!sClean || !kClean) return 0;
 
             const kWords = [...new Set(kClean.split(" ").filter(w => w.length >= 3 && !STOPWORDS.has(w)))];
             if (kWords.length === 0) return sClean.includes(kClean) ? maxPts : 0;
 
-            const sWords = new Set(sClean.split(" "));
-            let matched = 0;
-            kWords.forEach(w => {
-                if (sWords.has(w) || sClean.includes(w)) matched++;
+            const sWords = sClean.split(" ").filter(w => w.length >= 2);
+            let scoreSum = 0;
+
+            kWords.forEach(kw => {
+                if (sClean.includes(kw)) {
+                    scoreSum += 1;
+                    return;
+                }
+                let bestSim = 0;
+                for (const sw of sWords) {
+                    const sim = charSimilarity(kw, sw);
+                    if (sim > bestSim) bestSim = sim;
+                }
+                if (bestSim >= 0.65) {
+                    scoreSum += bestSim;
+                }
             });
 
-            const ratio = matched / kWords.length;
-            if (ratio >= 0.7) return maxPts;
-            if (ratio >= 0.45) return maxPts * 0.75;
-            if (ratio >= 0.2) return maxPts * 0.5;
+            const ratio = scoreSum / kWords.length;
+            if (ratio >= 0.65) return maxPts;
+            if (ratio >= 0.35) return maxPts * 0.75;
+            if (ratio >= 0.12) return maxPts * 0.5;
             return 0;
         }
 
@@ -1082,8 +1313,9 @@
             const jenis = document.getElementById("eval-jenis").value;
             const keyId = `${kelas}_${jenis}`;
             const cfg = CATEGORY_CONFIG[keyId];
+            const entry = keyDatabase[keyId] || { raw: "", meta: null };
             const studentName = document.getElementById("student-name").value.trim() || "Siswa Tanpa Nama";
-            const rawKey = (keyDatabase[keyId]?.raw || "").trim();
+            const rawKey = (entry.raw || "").trim();
             const rawStudent = document.getElementById("ocr-raw-text").value.trim();
 
             if (!rawKey) {
@@ -1214,12 +1446,13 @@
             }
 
             const finalScore = Math.min(100, Math.round(totalEarned));
+            const activeKkm = entry.meta?.kkm || cfg.kkm;
             const kkmEl = document.getElementById("res-kkm-status");
-            if (cfg.kkm) {
-                kkmEl.innerText = finalScore >= cfg.kkm
-                    ? `TUNTAS (KKM ${cfg.kkm})`
-                    : `BELUM TUNTAS (KKM ${cfg.kkm})`;
-                kkmEl.className = finalScore >= cfg.kkm
+            if (activeKkm) {
+                kkmEl.innerText = finalScore >= activeKkm
+                    ? `TUNTAS (KKM ${activeKkm})`
+                    : `BELUM TUNTAS (KKM ${activeKkm})`;
+                kkmEl.className = finalScore >= activeKkm
                     ? "text-xs font-bold mt-1 text-emerald-700"
                     : "text-xs font-bold mt-1 text-rose-600";
             } else {
