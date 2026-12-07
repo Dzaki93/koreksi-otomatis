@@ -8,6 +8,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tesseract.js untuk membaca teks dari foto (OCR) -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Mammoth.js untuk membaca file .docx -->
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+    <!-- SheetJS untuk membaca file .xlsx, .xls, .csv, .ods -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         .loader {
             border: 4px solid #f3f3f3;
@@ -198,10 +202,10 @@
                     </div>
                 </div>
 
-                <!-- Opsi Upload File TXT/CSV atau Ketik Manual -->
-                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2">
-                    <span class="text-xs text-slate-600">Punya file kunci jawaban (<code>.txt</code> atau <code>.csv</code>)?</span>
-                    <input type="file" id="key-file-upload" accept=".txt,.csv" onchange="importKeyFile(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200">
+                <!-- Opsi Upload Semua Jenis File atau Ketik Manual -->
+                <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <span class="text-xs text-slate-600">Unggah file kunci jawaban (boleh semua jenis file: <code>.txt</code>, <code>.csv</code>, <code>.docx</code>, <code>.xlsx</code>, dll.):</span>
+                    <input type="file" id="key-file-upload" accept="*/*" onchange="importKeyFile(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200">
                 </div>
 
                 <div>
@@ -251,7 +255,6 @@
 
         // Inisialisasi saat halaman dimuat
         window.onload = function() {
-            // Cek apakah ada data kunci jawaban di URL Hash (#data=...)
             const hash = window.location.hash;
             if (hash && hash.startsWith("#data=")) {
                 try {
@@ -313,13 +316,11 @@
             lines.forEach(line => {
                 const clean = line.trim();
                 if (!clean) return;
-                // Cocokkan pola "1. A" atau "1) A" atau "1 A" atau "1: Jawaban"
                 const match = clean.match(/^(\d+)[\.\)\:\-\s]+(.+)$/);
                 if (match) {
                     const num = parseInt(match[1], 10);
                     let ans = match[2].trim().toUpperCase();
                     if (tipe === "pg") {
-                        // Ambil huruf pertama A-E jika pilihan ganda
                         const letterMatch = ans.match(/^[A-E]/);
                         if (letterMatch) ans = letterMatch[0];
                     }
@@ -355,12 +356,76 @@
             document.getElementById("setup-kunci-text").value = data.raw;
         }
 
+        // Upload semua jenis file kunci jawaban
         function importKeyFile(event) {
             const file = event.target.files[0];
             if (!file) return;
+
+            const fileName = file.name.toLowerCase();
+            const targetTextarea = document.getElementById("setup-kunci-text");
+
+            // 1. File Word (.docx)
+            if (fileName.endsWith(".docx") && window.mammoth) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    mammoth.extractRawText({ arrayBuffer: e.target.result })
+                        .then(result => {
+                            targetTextarea.value = result.value.trim();
+                            alert(`Berhasil memuat kunci dari file Word: ${file.name}`);
+                        })
+                        .catch(err => {
+                            alert("Gagal membaca file .docx: " + err.message);
+                        });
+                };
+                reader.readAsArrayBuffer(file);
+                return;
+            }
+
+            // 2. File Spreadsheet (.xlsx, .xls, .ods, .csv)
+            if ((fileName.endsWith(".xlsx") || fileName.endsWith(".xls") || fileName.endsWith(".ods") || fileName.endsWith(".csv")) && window.XLSX) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: "array" });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+                        const formattedLines = rows
+                            .filter(row => Array.isArray(row) && row.some(cell => String(cell || "").trim() !== ""))
+                            .map((row, idx) => {
+                                const cells = row.map(c => String(c || "").trim()).filter(Boolean);
+                                if (cells.length >= 2 && /^\d+\.?$/.test(cells[0])) {
+                                    const num = cells[0].replace(/\.$/, "");
+                                    return `${num}. ${cells.slice(1).join(" ")}`;
+                                }
+                                if (cells.length === 1 && /^\d+[\.\)\:\-\s]/.test(cells[0])) {
+                                    return cells[0];
+                                }
+                                return `${idx + 1}. ${cells.join(" ")}`;
+                            });
+
+                        targetTextarea.value = formattedLines.join("\n");
+                        alert(`Berhasil memuat kunci dari file spreadsheet: ${file.name}`);
+                    } catch (err) {
+                        alert("Gagal membaca file spreadsheet: " + err.message);
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+                return;
+            }
+
+            // 3. Semua file lainnya dibaca sebagai teks
             const reader = new FileReader();
             reader.onload = function(e) {
-                document.getElementById("setup-kunci-text").value = e.target.result;
+                const content = e.target.result || "";
+                const nonPrintableCount = (content.match(/[\x00-\x08\x0E-\x1F]/g) || []).length;
+                if (content.length > 0 && nonPrintableCount / content.length > 0.1) {
+                    alert(`File "${file.name}" berisi format biner yang tidak dapat dibaca sebagai teks. Gunakan file teks (.txt/.csv), .docx, atau .xlsx.`);
+                    return;
+                }
+                targetTextarea.value = content.trim();
+                alert(`Berhasil memuat isi file: ${file.name}`);
             };
             reader.readAsText(file);
         }
@@ -446,7 +511,7 @@
 
                 Tesseract.recognize(
                     e.target.result,
-                    'ind', // Bahasa Indonesia
+                    'ind',
                     {
                         logger: m => {
                             if (m.status === 'recognizing text') {
@@ -459,7 +524,6 @@
                     loadingBox.classList.add("hidden");
                     resultBox.classList.remove("hidden");
                     document.getElementById("ocr-raw-text").value = text.trim();
-                    // Langsung hitung nilai otomatis
                     gradeAnswers();
                 }).catch(err => {
                     loadingBox.classList.add("hidden");
@@ -504,7 +568,6 @@
                 if (keyData.tipe === "pg") {
                     isCorrect = (sAnswer === kAnswer);
                 } else {
-                    // Untuk isian singkat: cocokkan apakah jawaban siswa mengandung kata kunci (case-insensitive)
                     isCorrect = sAnswer !== "-" && (sAnswer.includes(kAnswer) || kAnswer.includes(sAnswer));
                 }
 
